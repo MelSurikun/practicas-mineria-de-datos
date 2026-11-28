@@ -1,0 +1,5 @@
+medida,con_valor,minimo,mediana,p99,maximo,mas_de_30,mas_de_90,mas_de_180
+edad_anios,2099963,0,36,83,121,,,
+dias_sintomas_a_ingreso,2099997,0,1,10,273,413,33,3
+dias_ingreso_a_resultado,17712,0,2,39,169,590,39,0
+dias_ingreso_a_defuncion,17554,0,5,52.470000000001164,366,609,61,20

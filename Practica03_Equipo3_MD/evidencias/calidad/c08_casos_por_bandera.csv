@@ -1,0 +1,12 @@
+bandera,nivel,casos,pct
+entidad_nac_inconsistente,ERROR,27186,1.295
+sintomas_mas_de_10_dias,POR REVISAR,18725,0.892
+intubado_sin_uci,POR REVISAR,2871,0.137
+demora_extrema,POR REVISAR,355,0.017
+embarazo_edad_atipica,POR REVISAR,117,0.006
+tabaquismo_menor_10,POR REVISAR,116,0.006
+clues_ficticia,ERROR,36,0.002
+edad_no_valida,ERROR,34,0.002
+defuncion_ambulatoria,POR REVISAR,22,0.001
+fechas_en_desorden,ERROR,9,0.000
+municipio_fuera_catalogo,ERROR,1,0.000

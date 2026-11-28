@@ -1,0 +1,13 @@
+dimension,duplicados
+dim_tiempo,0
+dim_ubicacion,0
+dim_entidad,0
+dim_unidad_medica,0
+dim_paciente,0
+dim_pais,0
+dim_edad,0
+dim_comorbilidad,0
+dim_atencion,0
+dim_diagnostico,0
+dim_extracto,0
+dim_calidad,0

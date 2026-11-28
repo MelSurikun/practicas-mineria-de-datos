@@ -3,10 +3,12 @@ Práctica 03, Equipo 3 (Melanie, Análisis y Visualización). Punto 6.
 
 Dibuja las gráficas de 1, 2 y 3 dimensiones y las de distribución a partir de los CSV de
 evidencias/exploracion/, así cada cifra de una gráfica tiene detrás un archivo que se puede abrir.
-Los CSV salen de sql/10_exploracion.sql:
+Los CSV salen de sql/10_exploracion.sql; las gráficas 18 y 19 (punto 7, calidad) salen de
+sql/09_calidad.sql.
 
 Uso, parado en Practica03_Equipo3_MD/:
     python scripts/exportar_consultas.py sql/10_exploracion.sql exploracion
+    python scripts/exportar_consultas.py sql/09_calidad.sql calidad
     python scripts/graficar_p3.py
 """
 import os
@@ -18,10 +20,12 @@ import numpy as np
 import pandas as pd
 from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.dates import DateFormatter
+from matplotlib.patches import Patch
 from matplotlib.ticker import FuncFormatter
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, "evidencias", "exploracion")
+CALIDAD = os.path.join(RAIZ, "evidencias", "calidad")
 SALIDA = os.path.join(RAIZ, "graficas")
 
 SUPERFICIE = "#fcfcfb"
@@ -58,8 +62,17 @@ plt.rcParams.update({
 MILES = FuncFormatter(lambda x, _: f"{x:,.0f}")
 
 
-def leer(nombre):
-    return pd.read_csv(os.path.join(DATOS, f"{nombre}.csv"))
+def leer(nombre, carpeta=DATOS):
+    return pd.read_csv(os.path.join(carpeta, f"{nombre}.csv"))
+
+
+def leer_calidad(nombre, respaldo, carpeta_respaldo):
+    """Lee el CSV de evidencias/calidad/ (sql/09_calidad.sql). Si todavía no se exporta, usa
+    la consulta equivalente de exploración o de validación, que da las mismas cifras."""
+    ruta = os.path.join(CALIDAD, f"{nombre}.csv")
+    if os.path.exists(ruta):
+        return pd.read_csv(ruta)
+    return leer(respaldo, os.path.join(RAIZ, "evidencias", carpeta_respaldo))
 
 
 def guardar(fig, nombre):
@@ -442,6 +455,53 @@ def distribucion_demoras():
     guardar(fig, "17_distribucion_demoras")
 
 
+def edades_extremas():
+    """Punto 7 (calidad). Las edades de 110 años o más: solo 122 está marcada como no válida."""
+    df = leer_calidad("c09_edades_110_o_mas", "x27_distribucion_edad", "exploracion")
+    df = df[df["edad"] >= 110].copy()
+    if "es_edad_valida" not in df:
+        df["es_edad_valida"] = df["edad"] < 122
+    df["es_edad_valida"] = df["es_edad_valida"].astype(str).str.lower().isin(["true", "t", "1"])
+    validas = int(df.loc[df["es_edad_valida"], "casos"].sum())
+    no_validas = int(df.loc[~df["es_edad_valida"], "casos"].sum())
+    fig, ax = plt.subplots(figsize=(9, 4.5))
+    colores = [AZUL if v else NARANJA for v in df["es_edad_valida"]]
+    ax.bar(df["edad"].astype(int), df["casos"], color=colores, width=0.8)
+    for e, c in zip(df["edad"], df["casos"]):
+        ax.text(e, c + 0.6, f"{int(c)}", ha="center", fontsize=9, color=TEXTO_2)
+    ax.set_xticks(df["edad"].astype(int))
+    ax.grid(axis="x", visible=False)
+    ax.set_xlabel("Edad (años)")
+    ax.set_ylabel("Casos")
+    ax.legend(handles=[Patch(color=AZUL, label=f"Considerada válida ({validas} casos)"),
+                       Patch(color=NARANJA, label=f"Marcada como no válida ({no_validas} casos)")],
+              loc="upper left")
+    ax.set_title("Edades de 110 años o más: la regla solo marca el valor 122")
+    nota(fig, "Fuente: evidencias/calidad/c09_edades_110_o_mas.csv. Edad tal como viene en dim_edad (id_edad), "
+              "sin filtrar.")
+    guardar(fig, "18_edades_110_o_mas")
+
+
+def banderas_calidad():
+    """Punto 7 (calidad). Casos por bandera de dim_calidad, coloreados por su nivel."""
+    df = leer_calidad("c08_casos_por_bandera", "v10_banderas_calidad", "etl")
+    df = df[~df["bandera"].str.startswith("(")].sort_values("casos")
+    color_nivel = {"ERROR": NARANJA, "POR REVISAR": AMARILLO}
+    fig, ax = plt.subplots(figsize=(9, 5))
+    ax.barh(df["bandera"], df["casos"], color=[color_nivel[n] for n in df["nivel"]], height=0.7)
+    ax.set_xscale("log")
+    ax.xaxis.set_major_formatter(MILES)
+    ax.grid(axis="y", visible=False)
+    for i, v in enumerate(df["casos"]):
+        ax.text(v * 1.15, i, f"{int(v):,}", va="center", fontsize=9, color=TEXTO_2)
+    ax.set_xlim(0.7, df["casos"].max() * 6)
+    ax.legend(handles=[Patch(color=c, label=n) for n, c in color_nivel.items()], loc="lower right", title="Nivel")
+    ax.set_xlabel("Casos (escala logarítmica)")
+    ax.set_title("Casos por bandera de calidad: la entidad de nacimiento domina el nivel ERROR")
+    nota(fig, "Un caso puede tener varias banderas. Fuente: evidencias/calidad/c08_casos_por_bandera.csv.")
+    guardar(fig, "19_banderas_calidad")
+
+
 if __name__ == "__main__":
     os.makedirs(SALIDA, exist_ok=True)
     casos_por_mes()
@@ -461,4 +521,6 @@ if __name__ == "__main__":
     reglas_de_asociacion()
     distribucion_edad()
     distribucion_demoras()
+    edades_extremas()
+    banderas_calidad()
     print("Listo. Revisa la carpeta graficas/.")
