@@ -1,0 +1,45 @@
+Lattice de cubos con n = 5 dimensiones: tema, espacio, tiempo, edad, diagnostico
+Nivel de jerarquía de cada dimensión: tema = tipo_paciente, espacio = municipio, tiempo = dia, edad = grupo_edad, diagnostico = clasificacion
+Fuente: olap.v_hechos. Medidas: casos, confirmados, hospitalizados, defunciones, letalidad_pct, edad_prom, edad_min, edad_max, edad_desv, dias_ingreso_prom, dias_ingreso_min, dias_ingreso_max, dias_ingreso_desv
+Total esperado: 2^5 = 32 cubos
+
+Nivel 0 (0D): C(5,0) = 1 cubo
+    cubo_0d_total                                        (sin dimensiones)                        sql/cubos/n5/cubo_0d_total.sql
+Nivel 1 (1D): C(5,1) = 5 cubos
+    cubo_1d_tipo_paciente                                tema                                     sql/cubos/n5/cubo_1d_tipo_paciente.sql
+    cubo_1d_municipio                                    espacio                                  sql/cubos/n5/cubo_1d_municipio.sql
+    cubo_1d_dia                                          tiempo                                   sql/cubos/n5/cubo_1d_dia.sql
+    cubo_1d_grupo_edad                                   edad                                     sql/cubos/n5/cubo_1d_grupo_edad.sql
+    cubo_1d_clasificacion                                diagnostico                              sql/cubos/n5/cubo_1d_clasificacion.sql
+Nivel 2 (2D): C(5,2) = 10 cubos
+    cubo_2d_tipo_paciente_municipio                      tema x espacio                           sql/cubos/n5/cubo_2d_tipo_paciente_municipio.sql
+    cubo_2d_tipo_paciente_dia                            tema x tiempo                            sql/cubos/n5/cubo_2d_tipo_paciente_dia.sql
+    cubo_2d_tipo_paciente_grupo_edad                     tema x edad                              sql/cubos/n5/cubo_2d_tipo_paciente_grupo_edad.sql
+    cubo_2d_tipo_paciente_clasificacion                  tema x diagnostico                       sql/cubos/n5/cubo_2d_tipo_paciente_clasificacion.sql
+    cubo_2d_municipio_dia                                espacio x tiempo                         sql/cubos/n5/cubo_2d_municipio_dia.sql
+    cubo_2d_municipio_grupo_edad                         espacio x edad                           sql/cubos/n5/cubo_2d_municipio_grupo_edad.sql
+    cubo_2d_municipio_clasificacion                      espacio x diagnostico                    sql/cubos/n5/cubo_2d_municipio_clasificacion.sql
+    cubo_2d_dia_grupo_edad                               tiempo x edad                            sql/cubos/n5/cubo_2d_dia_grupo_edad.sql
+    cubo_2d_dia_clasificacion                            tiempo x diagnostico                     sql/cubos/n5/cubo_2d_dia_clasificacion.sql
+    cubo_2d_grupo_edad_clasificacion                     edad x diagnostico                       sql/cubos/n5/cubo_2d_grupo_edad_clasificacion.sql
+Nivel 3 (3D): C(5,3) = 10 cubos
+    cubo_3d_tipo_paciente_municipio_dia                  tema x espacio x tiempo                  sql/cubos/n5/cubo_3d_tipo_paciente_municipio_dia.sql
+    cubo_3d_tipo_paciente_municipio_grupo_edad           tema x espacio x edad                    sql/cubos/n5/cubo_3d_tipo_paciente_municipio_grupo_edad.sql
+    cubo_3d_tipo_paciente_municipio_clasificacion        tema x espacio x diagnostico             sql/cubos/n5/cubo_3d_tipo_paciente_municipio_clasificacion.sql
+    cubo_3d_tipo_paciente_dia_grupo_edad                 tema x tiempo x edad                     sql/cubos/n5/cubo_3d_tipo_paciente_dia_grupo_edad.sql
+    cubo_3d_tipo_paciente_dia_clasificacion              tema x tiempo x diagnostico              sql/cubos/n5/cubo_3d_tipo_paciente_dia_clasificacion.sql
+    cubo_3d_tipo_paciente_grupo_edad_clasificacion       tema x edad x diagnostico                sql/cubos/n5/cubo_3d_tipo_paciente_grupo_edad_clasificacion.sql
+    cubo_3d_municipio_dia_grupo_edad                     espacio x tiempo x edad                  sql/cubos/n5/cubo_3d_municipio_dia_grupo_edad.sql
+    cubo_3d_municipio_dia_clasificacion                  espacio x tiempo x diagnostico           sql/cubos/n5/cubo_3d_municipio_dia_clasificacion.sql
+    cubo_3d_municipio_grupo_edad_clasificacion           espacio x edad x diagnostico             sql/cubos/n5/cubo_3d_municipio_grupo_edad_clasificacion.sql
+    cubo_3d_dia_grupo_edad_clasificacion                 tiempo x edad x diagnostico              sql/cubos/n5/cubo_3d_dia_grupo_edad_clasificacion.sql
+Nivel 4 (4D): C(5,4) = 5 cubos
+    cubo_4d_tipo_paciente_municipio_dia_grupo_edad       tema x espacio x tiempo x edad           sql/cubos/n5/cubo_4d_tipo_paciente_municipio_dia_grupo_edad.sql
+    cubo_4d_tipo_paciente_municipio_dia_clasificacion    tema x espacio x tiempo x diagnostico    sql/cubos/n5/cubo_4d_tipo_paciente_municipio_dia_clasificacion.sql
+    cubo_4d_tipo_paciente_municipio_grupo_edad_clasificacion tema x espacio x edad x diagnostico      sql/cubos/n5/cubo_4d_tipo_paciente_municipio_grupo_edad_clasificacion.sql
+    cubo_4d_tipo_paciente_dia_grupo_edad_clasificacion   tema x tiempo x edad x diagnostico       sql/cubos/n5/cubo_4d_tipo_paciente_dia_grupo_edad_clasificacion.sql
+    cubo_4d_municipio_dia_grupo_edad_clasificacion       espacio x tiempo x edad x diagnostico    sql/cubos/n5/cubo_4d_municipio_dia_grupo_edad_clasificacion.sql
+Nivel 5 (5D): C(5,5) = 1 cubo
+    cubo_5d_tipo_paciente_municipio_dia_grupo_edad_clasificacion tema x espacio x tiempo x edad x diagnostico sql/cubos/n5/cubo_5d_tipo_paciente_municipio_dia_grupo_edad_clasificacion.sql
+
+Comprobación: 32 cubos generados = 2^5. Cada nivel tiene C(5,k) cubos. OK

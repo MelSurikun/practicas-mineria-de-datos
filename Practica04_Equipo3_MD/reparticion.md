@@ -52,49 +52,49 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 ## 3. Persona 1 · Construcción de la lattice
 
 ### Paso 1. Verificar que el modelo de la P3 está cargado (10%)
-- [ ] `sql/00_verificar_modelo.sql`: conteo de hechos (2,099,997), cero llaves huérfanas y filas de cada dimensión. Se pueden reutilizar las consultas de [08_validacion.sql](../Practica03_Equipo3_MD/sql/08_validacion.sql).
-- [ ] `sql/01_vista_olap.sql`: crear el esquema `olap` y la vista `olap.v_hechos`. Une `dw.fact_casos_covid` con `dim_tiempo` (rol de fecha de síntomas), `dim_ubicacion`, `dim_atencion`, `dim_edad`, `dim_diagnostico` y `dim_calidad`. Expone los atributos de las jerarquías, las medidas y las medidas derivadas `negativos` y `defunciones_confirmados`.
-- [ ] `correr_p4.sql`: corre los dos scripts anteriores en orden y se detiene en el primer error.
-- [ ] Captura de la verificación.
+- [x] `sql/00_verificar_modelo.sql`: conteo de hechos (2,099,997), cero llaves huérfanas y filas de cada dimensión. Se pueden reutilizar las consultas de [08_validacion.sql](../Practica03_Equipo3_MD/sql/08_validacion.sql).
+- [x] `sql/01_vista_olap.sql`: crear el esquema `olap` y la vista `olap.v_hechos`. Une `dw.fact_casos_covid` con `dim_tiempo` (rol de fecha de síntomas), `dim_ubicacion`, `dim_atencion`, `dim_edad`, `dim_diagnostico` y `dim_calidad`. Expone los atributos de las jerarquías, las medidas y las medidas derivadas `negativos` y `defunciones_confirmados`.
+- [x] `correr_p4.sql`: corre los dos scripts anteriores en orden y se detiene en el primer error.
+- [ ] Captura de la verificación. (La salida en texto ya está en `evidencias/verificacion/correr_p4.txt`. Falta la captura de pantalla para el reporte.)
 - [ ] **Avisar a Persona 2 en cuanto `olap.v_hechos` exista.** Es lo que la desbloquea.
 
 ### Paso 2. Calcular el total de cubos
-- [ ] Tabla con 2ⁿ y los cubos por nivel, C(n, k), para n = 3 y n = 5.
-- [ ] Conteo de cuboides con jerarquías: producto de (niveles + 1). Con tiempo (4), espacio (3) y tema (1) salen 5 × 4 × 2 = 40.
+- [x] Tabla con 2ⁿ y los cubos por nivel, C(n, k), para n = 3 y n = 5.
+- [x] Conteo de cuboides con jerarquías: producto de (niveles + 1). Con tiempo (4), espacio (3) y tema (1) salen 5 × 4 × 2 = 40.
 
 ### Paso 4. Script recursivo (20%)
-- [ ] `scripts/lattice.py` recibe una lista de dimensiones (nombre, columna y nivel de jerarquía).
-- [ ] Función **recursiva** `subconjuntos(dims, i, actual)`. En cada paso decide si incluye o no la dimensión `i`. Al llegar al final regresa el subconjunto. Así genera los 2ⁿ cubos.
-- [ ] Por cada subconjunto genera el SQL del cubo: `SELECT <dimensiones>, COUNT(*), SUM(...), AVG/MIN/MAX/STDDEV(...) FROM olap.v_hechos GROUP BY <dimensiones>`. El cubo de nivel 0 no lleva `GROUP BY`.
-- [ ] Imprime los cubos agrupados por nivel (0D, 1D, 2D, 3D…).
-- [ ] Opciones: `--n5` (cinco dimensiones), `--vistas` (crea `olap.cubo_<dimensiones>` como vista) y `--ejecutar` (cuenta las filas de cada cubo con `psql --csv`).
-- [ ] Salida guardada en `evidencias/lattice/`.
+- [x] `scripts/lattice.py` recibe una lista de dimensiones (nombre, columna y nivel de jerarquía).
+- [x] Función **recursiva** `subconjuntos(dims, i, actual)`. En cada paso decide si incluye o no la dimensión `i`. Al llegar al final regresa el subconjunto. Así genera los 2ⁿ cubos.
+- [x] Por cada subconjunto genera el SQL del cubo: `SELECT <dimensiones>, COUNT(*), SUM(...), AVG/MIN/MAX/STDDEV(...) FROM olap.v_hechos GROUP BY <dimensiones>`. El cubo de nivel 0 no lleva `GROUP BY`.
+- [x] Imprime los cubos agrupados por nivel (0D, 1D, 2D, 3D…).
+- [x] Opciones: `--n5` (cinco dimensiones), `--vistas` (crea `olap.cubo_<dimensiones>` como vista) y `--ejecutar` (cuenta las filas de cada cubo con `psql --csv`).
+- [x] Salida guardada en `evidencias/lattice/`.
 
 ### Paso 3. Diagrama de la lattice (15%)
-- [ ] `diagramas/lattice.png`, hecho con `scripts/diagrama_lattice.py` o a mano.
-- [ ] Muestra el nivel 0 arriba y el cubo 3D abajo, con las líneas entre cubos vecinos.
-- [ ] Indica cuántos cubos hay en cada nivel y el total.
-- [ ] Muestra algunos cubos de la versión con n = 5 y explica que no se dibujan todos.
+- [x] `diagramas/lattice.png`, hecho con `scripts/diagrama_lattice.py` o a mano.
+- [x] Muestra el nivel 0 arriba y el cubo 3D abajo, con las líneas entre cubos vecinos.
+- [x] Indica cuántos cubos hay en cada nivel y el total.
+- [x] Muestra algunos cubos de la versión con n = 5 y explica que no se dibujan todos.
 
 ### Paso 7. Exportar las consultas generadas
-- [ ] SQL de los cubos seleccionados en `sql/cubos/`, al menos los que explora Persona 2.
-- [ ] Poder abrirlos en la revisión en el servidor.
+- [x] SQL de los cubos seleccionados en `sql/cubos/`, al menos los que explora Persona 2.
+- [x] Poder abrirlos en la revisión en el servidor.
 
 ### Paso 9. Costo de generar todos los cubos
-- [ ] Filas reales de cada cubo (el `count(*)` de su `GROUP BY`).
-- [ ] Espacio de un cubo de prueba con una tabla temporal y `pg_total_relation_size`. Con eso se estima el espacio de todos.
-- [ ] Tiempo de cálculo de cada cubo y de `GROUP BY CUBE(...)`, que calcula los 2ⁿ de una sola vez.
-- [ ] Qué cubos conviene materializar (pequeños y muy consultados) y cuáles no (el 3D con día y municipio, por ejemplo).
-- [ ] Resultados en `evidencias/costo/`.
+- [x] Filas reales de cada cubo (el `count(*)` de su `GROUP BY`).
+- [x] Espacio de un cubo de prueba con una tabla temporal y `pg_total_relation_size`. Con eso se estima el espacio de todos.
+- [x] Tiempo de cálculo de cada cubo y de `GROUP BY CUBE(...)`, que calcula los 2ⁿ de una sola vez.
+- [x] Qué cubos conviene materializar (pequeños y muy consultados) y cuáles no (el 3D con día y municipio, por ejemplo).
+- [x] Resultados en `evidencias/costo/`.
 
 ### Redacción de Persona 1
 - [ ] Portada: nombre de la práctica, autores, grupo 5AV1, fecha, profesor y nombre del proyecto.
-- [ ] Introducción: problema de análisis, datos de COVID de la P2, modelo heredado de la P3 y para qué sirve la lattice.
-- [ ] Descripción del modelo base: dimensiones, jerarquías, tabla de hechos, medidas y la vista `olap.v_hechos`.
-- [ ] Script recursivo: el algoritmo en prosa, el código, la salida y los cubos por nivel.
-- [ ] Diagrama de la lattice con su conteo.
-- [ ] Costo de generar todos los cubos.
-- [ ] Anexos: scripts completos, SQL de los cubos y evidencias de ejecución.
+- [x] Introducción: problema de análisis, datos de COVID de la P2, modelo heredado de la P3 y para qué sirve la lattice. (Borrador en `temp/reporte/01_introduccion.md`.)
+- [x] Descripción del modelo base: dimensiones, jerarquías, tabla de hechos, medidas y la vista `olap.v_hechos`. (Borrador en `temp/reporte/02_modelo_base.md`, falta pegarlo en Drive.)
+- [x] Script recursivo: el algoritmo en prosa, el código, la salida y los cubos por nivel. (Borrador en `temp/reporte/03_script_recursivo.md`.)
+- [x] Diagrama de la lattice con su conteo. (Borrador en `temp/reporte/04_diagrama_lattice.md`.)
+- [x] Costo de generar todos los cubos. (Borrador en `temp/reporte/05_costo.md`.)
+- [ ] Anexos: scripts completos, SQL de los cubos y evidencias de ejecución. (Lista de archivos en `temp/reporte/11_anexos.md`, falta pegarlos.)
 - [ ] Integración del documento en Drive.
 
 ---
@@ -228,9 +228,9 @@ FASE 4  ────────────────────────
 
 | Criterio | Peso | Responsable | Listo |
 |---|---|---|---|
-| Reutilización correcta del modelo multidimensional de la P3 | 10% | Persona 1 | [ ] |
-| Script recursivo para generar la lattice no materializada | 20% | Persona 1 | [ ] |
-| Diagrama general de la lattice y conteo de cubos por nivel | 15% | Persona 1 | [ ] |
+| Reutilización correcta del modelo multidimensional de la P3 | 10% | Persona 1 | [x] |
+| Script recursivo para generar la lattice no materializada | 20% | Persona 1 | [x] |
+| Diagrama general de la lattice y conteo de cubos por nivel | 15% | Persona 1 | [x] |
 | Exploración OLAP de al menos un cubo por nivel | 20% | Persona 2 | [ ] |
 | Interpretación, hipótesis y reporte de hallazgos | 15% | Persona 2 | [ ] |
 | Dashboard en Metabase con medidas | 15% | Persona 2 | [ ] |

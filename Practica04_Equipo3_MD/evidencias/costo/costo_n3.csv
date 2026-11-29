@@ -1,0 +1,9 @@
+nivel,cubo,filas,max_teorico,densidad_pct,bytes,milisegundos
+0,cubo_0d_total,1,1,100.0,16384,2473.5
+1,cubo_1d_tipo_paciente,2,2,100.0,16384,2741.7
+1,cubo_1d_municipio,2368,2368,100.0,532480,2995.9
+1,cubo_1d_dia,351,351,100.0,73728,3965.3
+2,cubo_2d_tipo_paciente_municipio,4380,4736,92.483,1056768,5402.1
+2,cubo_2d_tipo_paciente_dia,538,702,76.638,73728,3845.6
+2,cubo_2d_municipio_dia,119267,831168,14.349,16261120,14081.5
+3,cubo_3d_tipo_paciente_municipio_dia,148163,1662336,8.913,21504000,16842.3

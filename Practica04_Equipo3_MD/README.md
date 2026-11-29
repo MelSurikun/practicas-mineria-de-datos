@@ -113,7 +113,7 @@ Esta sección explica qué tenemos que poder contestar, tanto en el reporte como
 
 ## 7. Estructura de la carpeta
 
-Esta es la estructura que se irá llenando. Hoy solo existen los archivos `.md` y `temp/`.
+La parte de Persona 1 ya está hecha. Lo marcado como *(Persona 2)* falta.
 
 ```
 Practica04_Equipo3_MD/
@@ -123,21 +123,31 @@ Practica04_Equipo3_MD/
 ├── guias/
 │   └── guia_metabase.md     instalar Metabase y conectarlo a covid20a23sedi
 ├── sql/
-│   ├── 00_verificar_modelo.sql
-│   ├── 01_vista_olap.sql    olap.v_hechos
-│   ├── cubos/               SQL generado por el script, un archivo por cubo
-│   └── olap/                exploración por nivel (0D a 3D), en bloques -- @consulta
+│   ├── 00_verificar_modelo.sql   18 comprobaciones del modelo de la P3 (no cambia nada)
+│   ├── 01_vista_olap.sql         esquema olap y vista olap.v_hechos
+│   ├── cubos/
+│   │   ├── n3/                   SQL de cada cubo de n = 3 (día y mes), generado por lattice.py
+│   │   ├── n5/                   SQL de los 32 cubos de n = 5
+│   │   └── crear_vistas_*.sql    las vistas olap.cubo_* que lee Metabase
+│   └── olap/                     exploración por nivel, en bloques -- @consulta  (Persona 2)
 ├── scripts/
-│   ├── lattice.py           función recursiva que genera la lattice
-│   ├── diagrama_lattice.py
-│   └── costo_lattice.py
-├── diagramas/               lattice.png
-├── evidencias/              lattice/, costo/, olap/, metabase/, llm/ y bitacora_errores_p4.md
-├── llm/                     prompts/, respuestas/ y evaluacion.md
-├── graficas/                (no se sube)
-├── entregables_profesor/    (no se sube)
-└── temp/                    (no se sube) enunciado y borradores del reporte
+│   ├── lattice.py                función recursiva que genera la lattice
+│   ├── diagrama_lattice.py       dibuja diagramas/lattice.png y lattice_n5.png
+│   └── costo_lattice.py          mide el costo de materializar todos los cubos
+├── diagramas/                    lattice.png (n = 3) y lattice_n5.png (n = 5)
+├── evidencias/
+│   ├── verificacion/             salida de correr_p4.sql
+│   ├── lattice/                  salida de lattice.py, filas por cubo y los 40 cuboides
+│   ├── costo/                    costo por cubo, GROUP BY CUBE y resumen.md
+│   ├── bitacora_errores_p4.md
+│   └── olap/, metabase/, llm/    (Persona 2)
+├── llm/                          prompts/, respuestas/ y evaluacion.md  (Persona 2)
+├── graficas/                     (no se sube)
+├── entregables_profesor/         (no se sube)
+└── temp/                         (no se sube) enunciado y borradores del reporte
 ```
+
+Las vistas que existen en `olap` son `v_hechos` y doce cubos: los 8 de n = 3 con el tiempo a nivel día y los 4 que cambian al usar el mes (`cubo_1d_mes`, `cubo_2d_tipo_paciente_mes`, `cubo_2d_municipio_mes` y `cubo_3d_tipo_paciente_municipio_mes`). El esquema no tiene ninguna tabla.
 
 Para exportar los resultados de cada consulta a CSV se reutiliza [exportar_consultas.py](../Practica03_Equipo3_MD/scripts/exportar_consultas.py) de la P3.
 
@@ -150,19 +160,24 @@ En Windows, con PowerShell, parados en `Practica04_Equipo3_MD`:
 ```powershell
 $env:PGCLIENTENCODING = "UTF8"
 $psql = "C:\Program Files\PostgreSQL\17\bin\psql.exe"
-& $psql -h localhost -U postgres -d covid20a23sedi -f correr_p4.sql    # verifica el modelo y crea olap
+& $psql -h localhost -U postgres -d covid20a23sedi -f correr_p4.sql    # verifica el modelo y crea olap (unos segundos)
 $env:PGPASSWORD = "<su contraseña>"                                   # solo en esa terminal
-python scripts/lattice.py                                             # imprime la lattice y escribe sql/cubos/
-python scripts/lattice.py --n5                                        # la misma lattice con 5 dimensiones
-python scripts/lattice.py --vistas --ejecutar                         # crea las vistas olap.cubo_* y cuenta filas
+python scripts/lattice.py --traza --jerarquias --vistas --ejecutar    # n = 3 a nivel día: SQL, vistas y filas por cubo
+python scripts/lattice.py --nivel tiempo=mes --vistas --ejecutar      # los mismos cubos con el tiempo a nivel mes
+python scripts/lattice.py --n5                                        # la lattice con 5 dimensiones (32 cubos)
+python scripts/diagrama_lattice.py                                    # diagramas/lattice.png y lattice_n5.png
+python scripts/costo_lattice.py                                       # costo de materializar (varios minutos)
 ```
+
+Sin `--vistas` ni `--ejecutar`, `lattice.py` no se conecta a la base. Solo genera los SQL y la salida. Todas las opciones se ven con `python scripts/lattice.py -h`.
+
+Si `correr_p4.sql` sale bien, sus 18 comprobaciones del modelo y sus 7 de la vista dicen OK. La salida de referencia está en `evidencias/verificacion/correr_p4.txt`.
 
 Las contraseñas no van en el código. Se toman de `PGPASSWORD` o de `pgpass`, como en la P3.
 
 ## 9. Qué no se sube
 
 - El reporte y cualquier `.docx`. Van en Drive.
-- `temp/`, que trae el enunciado y los borradores del reporte.
 - `graficas/` y `entregables_profesor/`.
 
 Todo esto ya está en el `.gitignore` de la raíz.

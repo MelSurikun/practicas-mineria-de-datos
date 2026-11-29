@@ -1,0 +1,19 @@
+-- Práctica 04, Equipo 3. Generado por scripts/lattice.py: no editar a mano.
+-- cubo_0d_total: cubo de nivel 0 en una lattice de n = 5 (2^5 = 32 cubos).
+-- Dimensiones (nivel de jerarquía): ninguna.
+-- Cubo lógico: se calcula al consultarlo, no se guarda como tabla.
+
+SELECT count(*) AS casos,
+       sum(confirmados) AS confirmados,
+       sum(hospitalizados) AS hospitalizados,
+       sum(defunciones) AS defunciones,
+       round(100.0 * sum(defunciones_confirmados) / nullif(sum(confirmados), 0), 3) AS letalidad_pct,
+       round(avg(edad_anios), 2) AS edad_prom,
+       min(edad_anios) AS edad_min,
+       max(edad_anios) AS edad_max,
+       round(stddev_samp(edad_anios), 2) AS edad_desv,
+       round(avg(dias_sintomas_a_ingreso), 2) AS dias_ingreso_prom,
+       min(dias_sintomas_a_ingreso) AS dias_ingreso_min,
+       max(dias_sintomas_a_ingreso) AS dias_ingreso_max,
+       round(stddev_samp(dias_sintomas_a_ingreso), 2) AS dias_ingreso_desv
+FROM olap.v_hechos;

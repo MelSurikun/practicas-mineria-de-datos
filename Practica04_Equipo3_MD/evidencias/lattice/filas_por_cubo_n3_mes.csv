@@ -1,0 +1,9 @@
+nivel,cubo,filas,suma_casos,milisegundos
+0,cubo_0d_total,1,2099997,2314.3
+1,cubo_1d_mes,18,2099997,1560.4
+1,cubo_1d_municipio,2368,2099997,2216.0
+1,cubo_1d_tipo_paciente,2,2099997,2071.5
+2,cubo_2d_municipio_mes,12556,2099997,2033.6
+2,cubo_2d_tipo_paciente_mes,33,2099997,1820.5
+2,cubo_2d_tipo_paciente_municipio,4380,2099997,2617.2
+3,cubo_3d_tipo_paciente_municipio_mes,19727,2099997,2522.4

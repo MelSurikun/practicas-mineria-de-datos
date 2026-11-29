@@ -1,0 +1,32 @@
+Lattice de cubos con n = 3 dimensiones: tema, espacio, tiempo
+Nivel de jerarquía de cada dimensión: tema = tipo_paciente, espacio = municipio, tiempo = mes
+Fuente: olap.v_hechos. Medidas: casos, confirmados, hospitalizados, defunciones, letalidad_pct, edad_prom, edad_min, edad_max, edad_desv, dias_ingreso_prom, dias_ingreso_min, dias_ingreso_max, dias_ingreso_desv
+Total esperado: 2^3 = 8 cubos
+
+Nivel 0 (0D): C(3,0) = 1 cubo
+    cubo_0d_total                                        (sin dimensiones)                        sql/cubos/n3/cubo_0d_total.sql
+Nivel 1 (1D): C(3,1) = 3 cubos
+    cubo_1d_tipo_paciente                                tema                                     sql/cubos/n3/cubo_1d_tipo_paciente.sql
+    cubo_1d_municipio                                    espacio                                  sql/cubos/n3/cubo_1d_municipio.sql
+    cubo_1d_mes                                          tiempo                                   sql/cubos/n3/cubo_1d_mes.sql
+Nivel 2 (2D): C(3,2) = 3 cubos
+    cubo_2d_tipo_paciente_municipio                      tema x espacio                           sql/cubos/n3/cubo_2d_tipo_paciente_municipio.sql
+    cubo_2d_tipo_paciente_mes                            tema x tiempo                            sql/cubos/n3/cubo_2d_tipo_paciente_mes.sql
+    cubo_2d_municipio_mes                                espacio x tiempo                         sql/cubos/n3/cubo_2d_municipio_mes.sql
+Nivel 3 (3D): C(3,3) = 1 cubo
+    cubo_3d_tipo_paciente_municipio_mes                  tema x espacio x tiempo                  sql/cubos/n3/cubo_3d_tipo_paciente_municipio_mes.sql
+
+Comprobación: 8 cubos generados = 2^3. Cada nivel tiene C(3,k) cubos. OK
+
+Vistas creadas en olap: 8 (archivo sql\cubos\crear_vistas_n3_mes.sql)
+
+Filas, suma de casos y tiempo de cada cubo:
+    cubo_0d_total                                                 1 filas    2,314.3 ms
+    cubo_1d_mes                                                  18 filas    1,560.4 ms
+    cubo_1d_municipio                                         2,368 filas    2,216.0 ms
+    cubo_1d_tipo_paciente                                         2 filas    2,071.5 ms
+    cubo_2d_municipio_mes                                    12,556 filas    2,033.6 ms
+    cubo_2d_tipo_paciente_mes                                    33 filas    1,820.5 ms
+    cubo_2d_tipo_paciente_municipio                           4,380 filas    2,617.2 ms
+    cubo_3d_tipo_paciente_municipio_mes                      19,727 filas    2,522.4 ms
+Comprobación: todos los cubos suman 2,099,997 casos. OK

@@ -1,0 +1,33 @@
+nivel,cubo,dimensiones,niveles_jerarquia,columnas_group_by,archivo
+0,cubo_0d_total,,,,sql/cubos/n5/cubo_0d_total.sql
+1,cubo_1d_tipo_paciente,tema,tipo_paciente,tipo_paciente_desc,sql/cubos/n5/cubo_1d_tipo_paciente.sql
+1,cubo_1d_municipio,espacio,municipio,"nombre_entidad, nombre_municipio",sql/cubos/n5/cubo_1d_municipio.sql
+1,cubo_1d_dia,tiempo,dia,fecha,sql/cubos/n5/cubo_1d_dia.sql
+1,cubo_1d_grupo_edad,edad,grupo_edad,"orden_grupo_etario, grupo_etario",sql/cubos/n5/cubo_1d_grupo_edad.sql
+1,cubo_1d_clasificacion,diagnostico,clasificacion,grupo_clasificacion,sql/cubos/n5/cubo_1d_clasificacion.sql
+2,cubo_2d_tipo_paciente_municipio,tema x espacio,tipo_paciente x municipio,"tipo_paciente_desc, nombre_entidad, nombre_municipio",sql/cubos/n5/cubo_2d_tipo_paciente_municipio.sql
+2,cubo_2d_tipo_paciente_dia,tema x tiempo,tipo_paciente x dia,"tipo_paciente_desc, fecha",sql/cubos/n5/cubo_2d_tipo_paciente_dia.sql
+2,cubo_2d_tipo_paciente_grupo_edad,tema x edad,tipo_paciente x grupo_edad,"tipo_paciente_desc, orden_grupo_etario, grupo_etario",sql/cubos/n5/cubo_2d_tipo_paciente_grupo_edad.sql
+2,cubo_2d_tipo_paciente_clasificacion,tema x diagnostico,tipo_paciente x clasificacion,"tipo_paciente_desc, grupo_clasificacion",sql/cubos/n5/cubo_2d_tipo_paciente_clasificacion.sql
+2,cubo_2d_municipio_dia,espacio x tiempo,municipio x dia,"nombre_entidad, nombre_municipio, fecha",sql/cubos/n5/cubo_2d_municipio_dia.sql
+2,cubo_2d_municipio_grupo_edad,espacio x edad,municipio x grupo_edad,"nombre_entidad, nombre_municipio, orden_grupo_etario, grupo_etario",sql/cubos/n5/cubo_2d_municipio_grupo_edad.sql
+2,cubo_2d_municipio_clasificacion,espacio x diagnostico,municipio x clasificacion,"nombre_entidad, nombre_municipio, grupo_clasificacion",sql/cubos/n5/cubo_2d_municipio_clasificacion.sql
+2,cubo_2d_dia_grupo_edad,tiempo x edad,dia x grupo_edad,"fecha, orden_grupo_etario, grupo_etario",sql/cubos/n5/cubo_2d_dia_grupo_edad.sql
+2,cubo_2d_dia_clasificacion,tiempo x diagnostico,dia x clasificacion,"fecha, grupo_clasificacion",sql/cubos/n5/cubo_2d_dia_clasificacion.sql
+2,cubo_2d_grupo_edad_clasificacion,edad x diagnostico,grupo_edad x clasificacion,"orden_grupo_etario, grupo_etario, grupo_clasificacion",sql/cubos/n5/cubo_2d_grupo_edad_clasificacion.sql
+3,cubo_3d_tipo_paciente_municipio_dia,tema x espacio x tiempo,tipo_paciente x municipio x dia,"tipo_paciente_desc, nombre_entidad, nombre_municipio, fecha",sql/cubos/n5/cubo_3d_tipo_paciente_municipio_dia.sql
+3,cubo_3d_tipo_paciente_municipio_grupo_edad,tema x espacio x edad,tipo_paciente x municipio x grupo_edad,"tipo_paciente_desc, nombre_entidad, nombre_municipio, orden_grupo_etario, grupo_etario",sql/cubos/n5/cubo_3d_tipo_paciente_municipio_grupo_edad.sql
+3,cubo_3d_tipo_paciente_municipio_clasificacion,tema x espacio x diagnostico,tipo_paciente x municipio x clasificacion,"tipo_paciente_desc, nombre_entidad, nombre_municipio, grupo_clasificacion",sql/cubos/n5/cubo_3d_tipo_paciente_municipio_clasificacion.sql
+3,cubo_3d_tipo_paciente_dia_grupo_edad,tema x tiempo x edad,tipo_paciente x dia x grupo_edad,"tipo_paciente_desc, fecha, orden_grupo_etario, grupo_etario",sql/cubos/n5/cubo_3d_tipo_paciente_dia_grupo_edad.sql
+3,cubo_3d_tipo_paciente_dia_clasificacion,tema x tiempo x diagnostico,tipo_paciente x dia x clasificacion,"tipo_paciente_desc, fecha, grupo_clasificacion",sql/cubos/n5/cubo_3d_tipo_paciente_dia_clasificacion.sql
+3,cubo_3d_tipo_paciente_grupo_edad_clasificacion,tema x edad x diagnostico,tipo_paciente x grupo_edad x clasificacion,"tipo_paciente_desc, orden_grupo_etario, grupo_etario, grupo_clasificacion",sql/cubos/n5/cubo_3d_tipo_paciente_grupo_edad_clasificacion.sql
+3,cubo_3d_municipio_dia_grupo_edad,espacio x tiempo x edad,municipio x dia x grupo_edad,"nombre_entidad, nombre_municipio, fecha, orden_grupo_etario, grupo_etario",sql/cubos/n5/cubo_3d_municipio_dia_grupo_edad.sql
+3,cubo_3d_municipio_dia_clasificacion,espacio x tiempo x diagnostico,municipio x dia x clasificacion,"nombre_entidad, nombre_municipio, fecha, grupo_clasificacion",sql/cubos/n5/cubo_3d_municipio_dia_clasificacion.sql
+3,cubo_3d_municipio_grupo_edad_clasificacion,espacio x edad x diagnostico,municipio x grupo_edad x clasificacion,"nombre_entidad, nombre_municipio, orden_grupo_etario, grupo_etario, grupo_clasificacion",sql/cubos/n5/cubo_3d_municipio_grupo_edad_clasificacion.sql
+3,cubo_3d_dia_grupo_edad_clasificacion,tiempo x edad x diagnostico,dia x grupo_edad x clasificacion,"fecha, orden_grupo_etario, grupo_etario, grupo_clasificacion",sql/cubos/n5/cubo_3d_dia_grupo_edad_clasificacion.sql
+4,cubo_4d_tipo_paciente_municipio_dia_grupo_edad,tema x espacio x tiempo x edad,tipo_paciente x municipio x dia x grupo_edad,"tipo_paciente_desc, nombre_entidad, nombre_municipio, fecha, orden_grupo_etario, grupo_etario",sql/cubos/n5/cubo_4d_tipo_paciente_municipio_dia_grupo_edad.sql
+4,cubo_4d_tipo_paciente_municipio_dia_clasificacion,tema x espacio x tiempo x diagnostico,tipo_paciente x municipio x dia x clasificacion,"tipo_paciente_desc, nombre_entidad, nombre_municipio, fecha, grupo_clasificacion",sql/cubos/n5/cubo_4d_tipo_paciente_municipio_dia_clasificacion.sql
+4,cubo_4d_tipo_paciente_municipio_grupo_edad_clasificacion,tema x espacio x edad x diagnostico,tipo_paciente x municipio x grupo_edad x clasificacion,"tipo_paciente_desc, nombre_entidad, nombre_municipio, orden_grupo_etario, grupo_etario, grupo_clasificacion",sql/cubos/n5/cubo_4d_tipo_paciente_municipio_grupo_edad_clasificacion.sql
+4,cubo_4d_tipo_paciente_dia_grupo_edad_clasificacion,tema x tiempo x edad x diagnostico,tipo_paciente x dia x grupo_edad x clasificacion,"tipo_paciente_desc, fecha, orden_grupo_etario, grupo_etario, grupo_clasificacion",sql/cubos/n5/cubo_4d_tipo_paciente_dia_grupo_edad_clasificacion.sql
+4,cubo_4d_municipio_dia_grupo_edad_clasificacion,espacio x tiempo x edad x diagnostico,municipio x dia x grupo_edad x clasificacion,"nombre_entidad, nombre_municipio, fecha, orden_grupo_etario, grupo_etario, grupo_clasificacion",sql/cubos/n5/cubo_4d_municipio_dia_grupo_edad_clasificacion.sql
+5,cubo_5d_tipo_paciente_municipio_dia_grupo_edad_clasificacion,tema x espacio x tiempo x edad x diagnostico,tipo_paciente x municipio x dia x grupo_edad x clasificacion,"tipo_paciente_desc, nombre_entidad, nombre_municipio, fecha, orden_grupo_etario, grupo_etario, grupo_clasificacion",sql/cubos/n5/cubo_5d_tipo_paciente_municipio_dia_grupo_edad_clasificacion.sql

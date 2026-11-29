@@ -1,0 +1,5 @@
+metodo,cubos,filas,bytes,milisegundos
+"8 cubos de n = 3, uno por uno",8,275070,39534592,52347.9
+"8 cubos de n = 3, GROUP BY CUBE",8,275070,38805504,35321.4
+"40 cuboides con jerarquías, uno por uno",40,353563,52527104,162547.7
+"40 cuboides con jerarquías, GROUPING SETS",40,353563,57155584,180987.9

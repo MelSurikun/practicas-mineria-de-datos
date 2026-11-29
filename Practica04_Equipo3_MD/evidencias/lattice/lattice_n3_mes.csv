@@ -1,0 +1,9 @@
+nivel,cubo,dimensiones,niveles_jerarquia,columnas_group_by,archivo
+0,cubo_0d_total,,,,sql/cubos/n3/cubo_0d_total.sql
+1,cubo_1d_tipo_paciente,tema,tipo_paciente,tipo_paciente_desc,sql/cubos/n3/cubo_1d_tipo_paciente.sql
+1,cubo_1d_municipio,espacio,municipio,"nombre_entidad, nombre_municipio",sql/cubos/n3/cubo_1d_municipio.sql
+1,cubo_1d_mes,tiempo,mes,anio_mes,sql/cubos/n3/cubo_1d_mes.sql
+2,cubo_2d_tipo_paciente_municipio,tema x espacio,tipo_paciente x municipio,"tipo_paciente_desc, nombre_entidad, nombre_municipio",sql/cubos/n3/cubo_2d_tipo_paciente_municipio.sql
+2,cubo_2d_tipo_paciente_mes,tema x tiempo,tipo_paciente x mes,"tipo_paciente_desc, anio_mes",sql/cubos/n3/cubo_2d_tipo_paciente_mes.sql
+2,cubo_2d_municipio_mes,espacio x tiempo,municipio x mes,"nombre_entidad, nombre_municipio, anio_mes",sql/cubos/n3/cubo_2d_municipio_mes.sql
+3,cubo_3d_tipo_paciente_municipio_mes,tema x espacio x tiempo,tipo_paciente x municipio x mes,"tipo_paciente_desc, nombre_entidad, nombre_municipio, anio_mes",sql/cubos/n3/cubo_3d_tipo_paciente_municipio_mes.sql
