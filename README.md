@@ -84,6 +84,22 @@ Los principales procesos abordados son:
 
 ---
 
+### Práctica 04 — Lattice de cubos de datos y exploración OLAP
+
+**Tema:** COVID-19 (continúa con el modelo estrella `dw` de la Práctica 03)
+
+En esta práctica se construye una lattice de cubos a partir del modelo multidimensional, sin materializar los cubos como tablas, y se explora con operaciones OLAP.
+
+Los principales procesos abordados son:
+
+* Script recursivo que genera los 2ⁿ cubos de la lattice como consultas o vistas.
+* Diagrama de la lattice y conteo de cubos por nivel.
+* Exploración OLAP de un cubo por nivel (drill-down, roll-up, slice y dice).
+* Dashboard en Metabase.
+* Interpretación de hallazgos, hipótesis y comparación con un LLM.
+
+---
+
 ## Herramientas
 
 Durante las diferentes prácticas se podrán utilizar distintas herramientas y tecnologías de acuerdo con los requerimientos de cada actividad.
@@ -99,6 +115,8 @@ Entre ellas:
 * Git
 * GitHub
 * Bases de datos
+* PostgreSQL
+* Metabase
 
 ---
 
@@ -113,6 +131,9 @@ practicas-mineria-de-datos/
 │   └── ...
 │
 ├── Practica03_Equipo3_MD/
+│   └── ...
+│
+├── Practica04_Equipo3_MD/
 │   └── ...
 │
 └── README.md
