@@ -1,15 +1,25 @@
 """
-Práctica 04, Equipo 3 (Persona 2). Pasos 5, 6 y 10: una gráfica por cubo explorado.
+Práctica 04, Equipo 3 (Persona 2). Pasos 5, 6 y 10: las figuras de la exploración OLAP.
 
-Dibuja a partir de los CSV de evidencias/olap/, así cada cifra de una gráfica tiene detrás un
-archivo que se puede abrir. Los CSV salen de sql/olap/. Mismo estilo que graficar_p3.py de la
-P3 (paleta, tipografía y reglas): una sola tinta por categoría en todas las gráficas, nunca un
-eje doble, y paneles separados cuando dos medidas tienen escalas distintas.
+Dibuja a partir de los CSV de evidencias/olap/, así cada cifra de una figura tiene detrás un
+archivo que se puede abrir. Los CSV salen de sql/olap/. La primera figura no lee datos de un
+cubo en particular: es el esquema de las cuatro operaciones OLAP sobre nuestro cubo, con las
+cifras de las consultas.
+
+Estilo de artículo: fondo blanco, tipografía Computer Modern (la de LaTeX), título y una línea
+gris que dice qué mirar, etiquetas directas en lugar de leyendas cuando se puede, nunca un eje
+doble y paneles separados cuando dos medidas tienen escalas distintas. El color sigue al tipo
+de paciente en todas las figuras: azul para ambulatorios y naranja para hospitalizados, igual
+que en el dashboard de Metabase. Las fuentes (licencia OFL) están en scripts/fuentes/. Si no
+estuvieran, se usa la serif de matplotlib.
 
 Uso, parado en Practica04_Equipo3_MD/:
     python scripts/exportar_consultas.py sql/olap olap
     python scripts/graficar_p4.py
 """
+import dataclasses
+import glob
+import logging
 import os
 
 import matplotlib
@@ -17,45 +27,74 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from matplotlib.colors import LinearSegmentedColormap
-from matplotlib.dates import DateFormatter
+from matplotlib import font_manager
+from matplotlib.colors import LinearSegmentedColormap, to_rgb
+from matplotlib.dates import MonthLocator
+from matplotlib.patches import FancyArrowPatch, Polygon
 from matplotlib.ticker import FuncFormatter
 
 RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATOS = os.path.join(RAIZ, "evidencias", "olap")
 SALIDA = os.path.join(RAIZ, "graficas")
+FUENTES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fuentes")
 
-SUPERFICIE = "#fcfcfb"
-TEXTO = "#0b0b0b"
-TEXTO_2 = "#52514e"
-REJILLA = "#e4e3df"
+TINTA = "#1a1a1a"
+GRIS = "#6b6b6b"
+GRIS_SUAVE = "#9b9b9b"
+LINEA = "#c9c9c9"
+REJILLA = "#ececec"
 AZUL = "#2a78d6"
 NARANJA = "#eb6834"
-AQUA = "#1baf7a"
-AMARILLO = "#eda100"
-NEUTRO = "#9c9b95"
-SECUENCIAL = LinearSegmentedColormap.from_list("azules", ["#eef4fc", "#8db8ec", AZUL, "#0f3f7a"])
-SECUENCIAL_NARANJA = LinearSegmentedColormap.from_list("naranjas", ["#fdf0ea", "#f5b394", NARANJA, "#8a3110"])
-# El color sigue al tipo de paciente en todas las gráficas.
+VERDE = "#1baf7a"
 COLOR_TIPO = {"AMBULATORIO": AZUL, "HOSPITALIZADO": NARANJA}
-ETIQUETA_TIPO = {"AMBULATORIO": "Ambulatorios", "HOSPITALIZADO": "Hospitalizados"}
+NOMBRE_TIPO = {"AMBULATORIO": "Ambulatorios", "HOSPITALIZADO": "Hospitalizados"}
 ORDEN_ETARIO = ["0-17 (MENORES DE EDAD)", "18-39", "40-59", "60 Y MÁS (PERSONAS ADULTAS MAYORES)"]
-ETIQUETA_ETARIO = {"0-17 (MENORES DE EDAD)": "0-17", "18-39": "18-39", "40-59": "40-59",
+ETIQUETA_ETARIO = {"0-17 (MENORES DE EDAD)": "0 a 17", "18-39": "18 a 39", "40-59": "40 a 59",
                    "60 Y MÁS (PERSONAS ADULTAS MAYORES)": "60 y más"}
 MESES = ["2022-01", "2022-02", "2022-03", "2022-04", "2022-05", "2022-06", "2023-01"]
-ETIQUETA_MES = dict(zip(MESES, ["Ene 22", "Feb 22", "Mar 22", "Abr 22", "May 22", "Jun 22", "Ene 23"]))
-DIAS = ["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"]
-
-plt.rcParams.update({
-    "figure.facecolor": SUPERFICIE, "axes.facecolor": SUPERFICIE, "savefig.facecolor": SUPERFICIE,
-    "font.size": 10, "text.color": TEXTO, "axes.labelcolor": TEXTO_2,
-    "xtick.color": TEXTO_2, "ytick.color": TEXTO_2, "axes.edgecolor": REJILLA,
-    "axes.titlesize": 12, "axes.titleweight": "bold", "axes.titlelocation": "left",
-    "axes.spines.top": False, "axes.spines.right": False,
-    "axes.grid": True, "grid.color": REJILLA, "grid.linewidth": 0.8, "axes.axisbelow": True,
-    "legend.frameon": False,
-})
+ETIQUETA_MES = dict(zip(MESES, ["ene 22", "feb 22", "mar 22", "abr 22", "may 22", "jun 22", "ene 23"]))
+NOMBRE_MES = {1: "ene", 2: "feb", 3: "mar", 4: "abr", 5: "may", 6: "jun", 7: "jul", 8: "ago", 9: "sep",
+              10: "oct", 11: "nov", 12: "dic"}
+DIAS = ["lun", "mar", "mié", "jue", "vie", "sáb", "dom"]
 MILES = FuncFormatter(lambda x, _: f"{x:,.0f}")
+MES_CORTO = FuncFormatter(lambda x, _: NOMBRE_MES[matplotlib.dates.num2date(x).month])
+ANCHO = 6.6  # pulgadas: el ancho de texto de una hoja A4 con márgenes de 2.54 cm
+
+
+# ---------------------------------------------------------------------------------------
+# Estilo
+# ---------------------------------------------------------------------------------------
+def preparar_estilo():
+    """Registra Computer Modern Unicode y fija el estilo de todas las figuras."""
+    logging.getLogger("matplotlib.font_manager").setLevel(logging.ERROR)
+    familia, mono = "serif", "monospace"
+    archivos = glob.glob(os.path.join(FUENTES, "*.otf"))
+    if archivos:
+        for f in archivos:
+            font_manager.fontManager.addfont(f)
+        # La negrita de CMU viene marcada como «expandida». Sin este ajuste, matplotlib no la
+        # encuentra al pedir negritas y usa la regular.
+        font_manager.fontManager.ttflist = [
+            dataclasses.replace(e, stretch="normal") if os.path.basename(e.fname) == "cmunbx.otf" else e
+            for e in font_manager.fontManager.ttflist]
+        familia, mono = "CMU Serif", "CMU Typewriter Text"
+    plt.rcParams.update({
+        "font.family": familia, "font.monospace": [mono], "mathtext.fontset": "cm",
+        "font.size": 9, "text.color": TINTA,
+        "figure.facecolor": "white", "axes.facecolor": "white", "savefig.facecolor": "white",
+        "axes.edgecolor": GRIS_SUAVE, "axes.linewidth": 0.6, "axes.labelcolor": GRIS, "axes.labelsize": 9,
+        "axes.titlesize": 9.5, "axes.titleweight": "bold", "axes.titlelocation": "left", "axes.titlepad": 8,
+        "axes.spines.top": False, "axes.spines.right": False,
+        "axes.grid": True, "grid.color": REJILLA, "grid.linewidth": 0.6, "axes.axisbelow": True,
+        "xtick.color": GRIS, "ytick.color": GRIS, "xtick.labelsize": 8.5, "ytick.labelsize": 8.5,
+        "xtick.major.width": 0.6, "ytick.major.width": 0.6, "xtick.major.size": 3, "ytick.major.size": 3,
+        "legend.frameon": False, "legend.fontsize": 8.5,
+        "lines.linewidth": 1.6, "lines.markersize": 3.5,
+    })
+
+
+def leer(nombre):
+    return pd.read_csv(os.path.join(DATOS, f"{nombre}.csv"))
 
 
 def nombre_propio(texto):
@@ -65,191 +104,332 @@ def nombre_propio(texto):
     return " ".join(p if (i > 0 and p in menores) else p[:1].upper() + p[1:] for i, p in enumerate(palabras))
 
 
-def leer(nombre):
-    return pd.read_csv(os.path.join(DATOS, f"{nombre}.csv"))
+def encabezado(fig, titulo, subtitulo, y=None):
+    """Título en negritas y una línea gris que dice qué mirar, alineados a la izquierda.
+
+    Se colocan justo arriba de todo lo que ya se dibujó (paneles, títulos de panel y etiquetas)
+    y a la izquierda de las etiquetas más largas, para que el bloque quede alineado con la figura.
+    Si se da y, es la altura (fracción de la figura) desde donde se mide.
+    """
+    fig.canvas.draw()
+    caja = [a.get_tightbbox(fig.canvas.get_renderer()) for a in fig.axes]
+    ancho, alto = fig.bbox.width, fig.bbox.height
+    izquierda = min(c.x0 for c in caja) / ancho
+    arriba = max(c.y1 for c in caja) / alto if y is None else y
+    pulgada = 1 / fig.get_figheight()
+    fig.text(izquierda, arriba + 0.30 * pulgada, titulo, fontsize=11.5, fontweight="bold", ha="left", va="bottom")
+    fig.text(izquierda, arriba + 0.09 * pulgada, subtitulo, fontsize=9, color=GRIS, ha="left", va="bottom")
+
+
+def letra(ax, texto, x=-0.02, y=1.02):
+    ax.text(x, y, texto, transform=ax.transAxes, fontsize=10, fontweight="bold", ha="right", va="bottom")
 
 
 def guardar(fig, nombre):
-    fig.savefig(os.path.join(SALIDA, f"{nombre}.png"), dpi=150, bbox_inches="tight")
+    fig.savefig(os.path.join(SALIDA, f"{nombre}.png"), dpi=400, bbox_inches="tight", pad_inches=0.06)
     plt.close(fig)
     print(f"Generada {nombre}.png")
 
 
-def nota(fig, texto, y=-0.02):
-    fig.text(0.01, y, texto, fontsize=8.5, color=TEXTO_2, va="top", wrap=True)
-
-
-def titulo(fig, texto):
-    fig.suptitle(texto, x=0.01, ha="left", fontsize=12, fontweight="bold")
-
-
-def sin_marco(ax):
-    ax.grid(False)
-    ax.tick_params(length=0)
-    for s in ax.spines.values():
-        s.set_visible(False)
-
-
-def rotular_barras_h(ax, valores, formato="{:,.0f}", tope=None):
-    tope = tope or max(valores)
-    for i, v in enumerate(valores):
-        ax.text(v + tope * 0.01, i, formato.format(v), va="center", fontsize=9, color=TEXTO_2)
-    ax.set_xlim(0, tope * 1.16)
+def solo_eje_y(ax):
+    ax.grid(axis="x", visible=False)
+    ax.tick_params(axis="x", length=0)
 
 
 # ---------------------------------------------------------------------------------------
-# 0D
+# Figura 1. Las cuatro operaciones OLAP sobre el cubo (esquema)
 # ---------------------------------------------------------------------------------------
-def cubo_0d():
-    t = leer("o02_total_indicadores").iloc[0]
-    etapas = [("Casos", t["casos"]), ("Confirmados", t["confirmados"]),
-              ("Hospitalizados", t["hospitalizados"]), ("Defunciones de confirmados", t["defunciones_confirmados"])]
-    fig, ax = plt.subplots(figsize=(8.5, 3.2))
-    nombres = [e[0] for e in etapas][::-1]
-    valores = [e[1] for e in etapas][::-1]
-    ax.barh(nombres, valores, color=[NEUTRO, NARANJA, AZUL, AZUL], height=0.6)
-    for i, v in enumerate(valores):
-        ax.text(v + t["casos"] * 0.01, i, f"{v:,.0f}  ({100 * v / t['casos']:.2f} % de los casos)",
-                va="center", fontsize=9, color=TEXTO_2)
-    ax.set_xlim(0, t["casos"] * 1.45)
-    ax.xaxis.set_major_formatter(MILES)
-    ax.grid(axis="y", visible=False)
-    ax.set_title("Cubo 0D: el total de la lattice en una sola fila")
-    nota(fig, f"Positividad {t['positividad_pct']:.2f} %. Hospitalización {t['hospitalizacion_pct']:.2f} %. "
-              f"Letalidad entre confirmados {t['letalidad_pct']:.3f} % (con sum(defunciones) saldría "
-              f"{t['letalidad_mal_calculada_pct']:.3f} %). Edad promedio {t['edad_prom']:.1f} años.")
-    guardar(fig, "p4_01_cubo_0d_total")
+FONDO_CELDA, BORDE_CELDA = "#f4f4f4", "#b9b9b9"
+KX, KY = 0.46, 0.34  # proyección oblicua: cuánto se corre una unidad de profundidad
+
+
+def _mezcla(color, blanco):
+    r, g, b = to_rgb(color)
+    return (r + (1 - r) * blanco, g + (1 - g) * blanco, b + (1 - b) * blanco)
+
+
+def _oscuro(color, f):
+    r, g, b = to_rgb(color)
+    return (r * f, g * f, b * f)
+
+
+def cubo(ax, x0, y0, anchos, ny, nz, color, alto=1.0):
+    """Dibuja un bloque de celdas en proyección oblicua.
+
+    anchos: ancho de cada columna (eje del tiempo). ny: renglones (municipios, el 0 arriba).
+    nz: capas de profundidad (tipo de paciente, la 0 al frente). color(i, r, k) da el color de
+    la celda o None para dejarla gris. Se dibujan las tres caras visibles: frente, techo y lado.
+    """
+    xs = np.concatenate([[0], np.cumsum(anchos)])
+    nx = len(anchos)
+
+    def p(x, y, z):
+        return (x0 + x + z * KX, y0 + y + z * KY)
+
+    def cara(puntos, c, base):
+        relleno = base if c is None else c
+        borde = BORDE_CELDA if c is None else _oscuro(c, 0.72)
+        ax.add_patch(Polygon([p(*q) for q in puntos], closed=True, facecolor=relleno, edgecolor=borde,
+                             linewidth=0.5, joinstyle="round"))
+
+    for k in range(nz - 1, -1, -1):  # techo y lado, de atrás hacia adelante
+        for i in range(nx):
+            c = color(i, 0, k)
+            cara([(xs[i], ny * alto, k), (xs[i + 1], ny * alto, k), (xs[i + 1], ny * alto, k + 1),
+                  (xs[i], ny * alto, k + 1)], None if c is None else _mezcla(c, 0.25), "#fafafa")
+        for r in range(ny):
+            ya = (ny - 1 - r) * alto
+            c = color(nx - 1, r, k)
+            cara([(xs[-1], ya, k), (xs[-1], ya + alto, k), (xs[-1], ya + alto, k + 1), (xs[-1], ya, k + 1)],
+                 None if c is None else _oscuro(c, 0.86), "#e4e4e4")
+    for i in range(nx):  # frente
+        for r in range(ny):
+            ya = (ny - 1 - r) * alto
+            cara([(xs[i], ya, 0), (xs[i + 1], ya, 0), (xs[i + 1], ya + alto, 0), (xs[i], ya + alto, 0)],
+                 color(i, r, 0), FONDO_CELDA)
+    return xs
+
+
+def ejes_cubo(ax, x0, y0, ancho, ny, nz, txt_x, txt_y, txt_z, alto=1.0):
+    """Nombres de las tres dimensiones junto a sus aristas."""
+    ax.text(x0 + ancho / 2, y0 - 0.25, txt_x, ha="center", va="top", fontsize=8, color=GRIS)
+    ax.text(x0 - 0.3, y0 + ny * alto / 2, txt_y, ha="right", va="center", fontsize=8, color=GRIS, rotation=90)
+    ax.text(x0 + ancho + nz * KX / 2 + 0.3, y0 + nz * KY / 2 - 0.2, txt_z, ha="left", va="center",
+            fontsize=8, color=GRIS, rotation=np.degrees(np.arctan2(KY, KX)))
+
+
+def flecha(ax, a, b):
+    ax.add_patch(FancyArrowPatch(a, b, arrowstyle="-|>", mutation_scale=10, lw=1.1, color=GRIS))
+
+
+def texto_panel(ax, x, y, operacion, explicacion, codigo, resultado):
+    """Nombre de la operación, qué hace, su SQL y lo que dio con nuestros datos."""
+    ax.text(x, y, operacion, fontsize=10.5, fontweight="bold", ha="left", va="top")
+    ax.text(x, y - 0.95, explicacion, fontsize=8.6, ha="left", va="top", linespacing=1.35)
+    lineas = codigo.count("\n") + 1
+    ax.text(x, y - 2.75, codigo, fontsize=7.4, ha="left", va="top", family="monospace", color=TINTA,
+            linespacing=1.3)
+    ax.text(x, y - 2.75 - 0.56 * lineas - 0.35, resultado, fontsize=8.6, ha="left", va="top", color=GRIS,
+            linespacing=1.35)
+
+
+def operaciones_olap():
+    slice_ = leer("o07_1d_slice_hospitalizado_resumen").iloc[0]
+    dice = leer("o24_3d_dice_hospitalizacion")
+    dice_hosp = int(dice[dice["ambito"] != "OTRAS 14 ALCALDÍAS"]["hospitalizados"].sum())
+    total = int(leer("o01_total").iloc[0]["casos"])
+    municipios = len(leer("o13_2d_rollup_municipio_entidad"))  # solo para comprobar que el CSV existe
+
+    fig, ejes = plt.subplots(2, 2, figsize=(ANCHO, 6.9))
+    plt.subplots_adjust(wspace=0.04, hspace=0.0, top=0.9, bottom=0.0)
+    for ax in ejes.flat:
+        ax.set_xlim(-1.4, 11.6)
+        ax.set_ylim(-6.9, 7.0)
+        ax.set_aspect("equal")
+        ax.axis("off")
+
+    # (a) Slice: se fija el tipo de paciente en HOSPITALIZADO (la capa del frente)
+    ax = ejes[0, 0]
+    # La capa de atrás (ambulatorio) se queda en su lugar. La del frente (hospitalizado) se
+    # dibuja separada, como una rebanada que se saca del cubo.
+    cubo(ax, 1.2 + KX, 1.6 + KY, [1] * 7, 5, 1, lambda i, r, k: None)
+    cubo(ax, 0.2, 0.85, [1] * 7, 5, 1, lambda i, r, k: NARANJA)
+    ax.text(1.2 + KX + 7 + KX + 0.15, 1.6 + KY + 5 + KY + 0.05, "ambulatorio", fontsize=7.2, color=GRIS,
+            ha="left", va="bottom")
+    ax.text(0.2 + 3.5, 0.85 + 2.5, "hospitalizado", fontsize=8.5, color="white", ha="center", va="center",
+            fontweight="bold")
+    ax.text(0.2 + 3.5, 0.85 - 0.25, "mes", ha="center", va="top", fontsize=8, color=GRIS)
+    ax.text(0.2 - 0.3, 0.85 + 2.5, "municipio", ha="right", va="center", fontsize=8, color=GRIS, rotation=90)
+    texto_panel(ax, -1.0, -1.1, "(a)  Slice",
+                "Se fija una dimensión en un solo valor.\nQueda una rebanada con una dimensión menos.",
+                "WHERE tipo_paciente = 'HOSPITALIZADO'",
+                f"{int(slice_['casos']):,} casos ({slice_['pct_de_casos']:.2f} %),\nrepartidos en mes × municipio.")
+
+    # (b) Dice: Iztapalapa y GAM, enero a marzo, hospitalizados
+    ax = ejes[0, 1]
+    cubo(ax, 1.6, 1.2, [1] * 7, 5, 2, lambda i, r, k: NARANJA if (i < 3 and r < 2 and k == 0) else None)
+    ejes_cubo(ax, 1.6, 1.2, 7, 5, 2, "", "", "tipo")
+    for j, m in enumerate(["ene", "feb", "mar"]):
+        ax.text(1.6 + j + 0.5 + 2 * KX, 1.2 + 5 + 2 * KY + 0.08, m, fontsize=6.8, color=NARANJA, ha="center",
+                va="bottom")
+    ax.text(1.6 + 3.5, 1.2 - 0.25, "mes", ha="center", va="top", fontsize=8, color=GRIS)
+    ax.text(1.6 - 0.15, 1.2 + 4.5, "Iztapalapa", fontsize=6.8, color=NARANJA, ha="right", va="center")
+    ax.text(1.6 - 0.15, 1.2 + 3.5, "G. A. Madero", fontsize=6.8, color=NARANJA, ha="right", va="center")
+    ax.text(1.6 - 0.15, 1.2 + 1.5, "otros\nmunicipios", fontsize=6.8, color=GRIS, ha="right", va="center")
+    texto_panel(ax, -0.7, -1.1, "(b)  Dice",
+                "Se filtran varias dimensiones a la vez.\nQueda un subcubo más chico.",
+                "WHERE municipio IN ('IZTAPALAPA', 'GUSTAVO A. MADERO')\n  AND mes IN ('2022-01', '2022-02', '2022-03')\n"
+                "  AND tipo_paciente = 'HOSPITALIZADO'",
+                f"2 × 3 × 1 = 6 celdas y {dice_hosp:,} casos.")
+
+    # (c) Roll-up: municipio -> entidad
+    ax = ejes[1, 0]
+    tono = {0: _mezcla(AZUL, 0.30), 1: _mezcla(AZUL, 0.55), 2: _mezcla(AZUL, 0.30),
+            3: _mezcla(VERDE, 0.30), 4: _mezcla(VERDE, 0.55)}
+    cubo(ax, 0.9, 1.4, [1] * 3, 5, 2, lambda i, r, k: tono[r])
+    cubo(ax, 6.9, 1.4 + 0.75, [1] * 3, 2, 2, lambda i, r, k: AZUL if r == 0 else VERDE, alto=1.75)
+    ax.text(0.9 - 0.15, 1.4 + 3.5, "3 alcaldías\nde la CDMX", fontsize=6.8, color=AZUL, ha="right", va="center")
+    ax.text(0.9 - 0.15, 1.4 + 1.0, "2 municipios\ndel Edo. Méx.", fontsize=6.8, color=VERDE, ha="right",
+            va="center")
+    ax.text(0.9 + 1.5, 1.4 + 5 + 2 * KY + 0.2, "municipio", fontsize=7.5, color=GRIS, ha="center", va="bottom")
+    ax.text(6.9 + 1.5, 1.4 + 0.75 + 3.5 + 2 * KY + 0.2, "entidad", fontsize=7.5, color=GRIS, ha="center",
+            va="bottom")
+    flecha(ax, (5.0, 3.9), (6.6, 3.9))
+    texto_panel(ax, -1.0, -0.4, "(c)  Roll-up",
+                "Se sube un nivel en la jerarquía y se suma.\nSe pierde detalle y se gana claridad.",
+                "GROUP BY entidad    -- en vez de municipio",
+                f"{2368:,} municipios quedan en 32 entidades.\nLos casos se conservan: {total:,}.")
+
+    # (d) Drill-down: mes -> semana epidemiológica (enero a marzo de 2022)
+    ax = ejes[1, 1]
+    meses = {0: AZUL, 1: VERDE, 2: NARANJA}
+    cubo(ax, 0.3, 1.9, [1.15] * 3, 3, 2, lambda i, r, k: _mezcla(meses[i], 0.45))
+    # 14 semanas: la 52 de 2021 y de la 1 a la 13 de 2022. Cuatro cruzan de un mes al siguiente.
+    mes_de_semana = [0] * 5 + [1] * 4 + [2] * 5
+    cruza = {0, 4, 8, 13}
+    cubo(ax, 5.5, 1.9, [0.33] * 14, 3, 2,
+         lambda i, r, k: _oscuro(meses[mes_de_semana[i]], 0.78) if i in cruza else _mezcla(meses[mes_de_semana[i]], 0.45))
+    for j, m in enumerate(["ene", "feb", "mar"]):
+        ax.text(0.3 + 1.15 * j + 0.575, 1.9 - 0.12, m, fontsize=6.8, color=GRIS, ha="center", va="top")
+    ax.text(0.3 + 1.7, 1.9 + 3 + 2 * KY + 0.2, "3 meses", fontsize=7.5, color=GRIS, ha="center", va="bottom")
+    ax.text(5.5 + 2.3, 1.9 + 3 + 2 * KY + 0.2, "14 semanas", fontsize=7.5, color=GRIS, ha="center", va="bottom")
+    ax.text(5.5 + 2.3, 1.9 - 0.12, "oscuras: caen en dos meses", fontsize=6.6, color=GRIS, ha="center", va="top")
+    flecha(ax, (4.5, 3.4), (5.35, 3.4))
+    texto_panel(ax, -0.7, -0.4, "(d)  Drill-down",
+                "Se baja un nivel en la jerarquía.\nAparece el detalle que el total escondía.",
+                "GROUP BY semana_epi    -- en vez de mes",
+                "Por mes, los hospitalizados parecen llegar\nun mes tarde. Por semana, el máximo coincide.")
+    encabezado(fig, "Las cuatro operaciones OLAP sobre el cubo tipo de paciente × municipio × mes",
+               "Cada celda es una combinación de las tres dimensiones. En color, lo que queda después de cada operación.",
+               y=0.9)
+    assert municipios > 0
+    guardar(fig, "p4_01_operaciones_olap")
 
 
 # ---------------------------------------------------------------------------------------
-# 1D
+# Figura 2. Cubo 1D de tema: slice en HOSPITALIZADO, abierto por edad
 # ---------------------------------------------------------------------------------------
 def slice_hospitalizado():
     df = leer("o06_1d_slice_hospitalizado")
-    fig, (izq, der) = plt.subplots(1, 2, figsize=(11, 4.2), width_ratios=[1.3, 1])
-    x = np.arange(len(ORDEN_ETARIO))
+    fig, (izq, der) = plt.subplots(1, 2, figsize=(ANCHO, 2.9), width_ratios=[1.25, 1])
+    plt.subplots_adjust(wspace=0.32)
+    x = np.arange(4)
     for k, tipo in enumerate(["AMBULATORIO", "HOSPITALIZADO"]):
         d = df[df["tipo_paciente_desc"] == tipo].set_index("grupo_etario").loc[ORDEN_ETARIO]
-        barras = izq.bar(x + (k - 0.5) * 0.38, d["pct_del_tipo"], width=0.38, color=COLOR_TIPO[tipo],
-                         label=ETIQUETA_TIPO[tipo])
+        barras = izq.bar(x + (k - 0.5) * 0.36, d["pct_del_tipo"], width=0.34, color=COLOR_TIPO[tipo])
         for b, v in zip(barras, d["pct_del_tipo"]):
-            izq.text(b.get_x() + b.get_width() / 2, v + 0.8, f"{v:.1f}", ha="center", fontsize=8.5, color=TEXTO_2)
+            izq.text(b.get_x() + b.get_width() / 2, v + 0.9, f"{v:.1f}", ha="center", fontsize=7.5,
+                     color=COLOR_TIPO[tipo])
     izq.set_xticks(x, [ETIQUETA_ETARIO[g] for g in ORDEN_ETARIO])
-    izq.set_ylabel("% de los casos del tipo")
+    izq.set_ylim(0, 55)
+    izq.set_ylabel("% de los casos de su tipo")
     izq.set_xlabel("Grupo de edad (años)")
-    izq.grid(axis="x", visible=False)
-    izq.legend(loc="upper left")
-    izq.set_title("Distribución por edad", fontsize=10)
+    solo_eje_y(izq)
+    izq.text(0.98, 0.97, "Ambulatorios", color=AZUL, transform=izq.transAxes, ha="right", va="top", fontsize=8.5)
+    izq.text(0.98, 0.88, "Hospitalizados", color=NARANJA, transform=izq.transAxes, ha="right", va="top", fontsize=8.5)
+    letra(izq, "a")
     d = df[df["tipo_paciente_desc"] == "HOSPITALIZADO"].set_index("grupo_etario").loc[ORDEN_ETARIO]
-    der.bar(x, d["letalidad_pct"], color=NARANJA, width=0.6)
+    der.bar(x, d["letalidad_pct"], color=NARANJA, width=0.55)
     for xi, v, n in zip(x, d["letalidad_pct"], d["confirmados"]):
-        der.text(xi, v + 1, f"{v:.1f} %\nn={n:,.0f}", ha="center", fontsize=8.5, color=TEXTO_2)
+        der.text(xi, v + 1.2, f"{v:.1f} %", ha="center", fontsize=8, color=TINTA)
+        der.text(xi, v + 4.6, f"de {n:,}", ha="center", fontsize=6.6, color=GRIS)
     der.set_xticks(x, [ETIQUETA_ETARIO[g] for g in ORDEN_ETARIO])
-    der.set_ylim(0, d["letalidad_pct"].max() * 1.25)
+    der.set_ylim(0, 58)
     der.set_ylabel("Letalidad entre confirmados (%)")
     der.set_xlabel("Grupo de edad (años)")
-    der.grid(axis="x", visible=False)
-    der.set_title("Slice HOSPITALIZADO: letalidad", fontsize=10)
-    titulo(fig, "Cubo 1D tipo de paciente: slice en HOSPITALIZADO, abierto por grupo de edad")
-    fig.tight_layout()
-    nota(fig, "Entre los ambulatorios no hay defunciones de confirmados, así que su letalidad es 0 en todos los grupos. "
-              "n = confirmados del grupo.")
+    solo_eje_y(der)
+    letra(der, "b")
+    encabezado(fig, "Slice en HOSPITALIZADO: quién llega al hospital y cuántos mueren",
+               "(a) Reparto por edad en cada tipo de paciente. (b) Letalidad dentro de la rebanada.")
     guardar(fig, "p4_02_slice_hospitalizado")
 
 
+# ---------------------------------------------------------------------------------------
+# Figura 3. Cubo 1D de tiempo: roll-up mes -> trimestre -> año
+# ---------------------------------------------------------------------------------------
 def rollup_tiempo():
     df = leer("o09_1d_rollup_tiempo")
-    meses = df[df["nivel"] == "mes"]
-    trimestres = df[df["nivel"] == "trimestre"]
-    anios = df[df["nivel"] == "año"]
-    fig, ejes = plt.subplots(1, 3, figsize=(12, 4), width_ratios=[2.6, 1.3, 0.7], sharey=True)
-    colores = [AZUL if m in MESES else NEUTRO for m in meses["anio_mes"]]
-    ejes[0].bar(meses["anio_mes"], meses["casos"], color=colores, width=0.8)
-    ejes[0].tick_params(axis="x", rotation=70)
-    ejes[0].set_title("Mes", fontsize=10)
-    etiquetas_t = [f"{int(a)}-T{int(t)}" for a, t in zip(trimestres["anio"], trimestres["trimestre"])]
-    colores_t = [AZUL if m > 0 else NEUTRO for m in trimestres["meses_con_extracto"]]
-    ejes[1].bar(etiquetas_t, trimestres["casos"], color=colores_t, width=0.7)
-    ejes[1].tick_params(axis="x", rotation=70)
-    ejes[1].set_title("Trimestre", fontsize=10)
-    ejes[2].bar(anios["anio"].astype(int).astype(str), anios["casos"], color=AZUL, width=0.6)
+    meses = df[df["nivel"] == "mes"].reset_index(drop=True)
+    trimestres = df[df["nivel"] == "trimestre"].reset_index(drop=True)
+    anios = df[df["nivel"] == "año"].reset_index(drop=True)
+    fig, ejes = plt.subplots(1, 3, figsize=(ANCHO, 2.8), width_ratios=[2.8, 1.35, 0.7], sharey=True)
+    plt.subplots_adjust(wspace=0.1)
+    en_periodo = meses["anio_mes"].isin(MESES)
+    ejes[0].bar(range(len(meses)), meses["casos"], color=np.where(en_periodo, AZUL, LINEA), width=0.75)
+    etiquetas = [ETIQUETA_MES[m] if m in MESES else "" for m in meses["anio_mes"]]
+    ejes[0].set_xticks(range(len(meses)), etiquetas, rotation=90, fontsize=7.2)
+    ejes[0].text(9.5, 160000, "11 meses fuera de\nlos extractos:\n255 casos en total", fontsize=7.4, color=GRIS,
+                 ha="center", va="bottom")
+    ejes[0].set_title("a   mes", fontsize=9.5)
+    etq_t = [f"T{int(t)} {int(a) % 100}" for a, t in zip(trimestres["anio"], trimestres["trimestre"])]
+    ejes[1].bar(range(len(trimestres)), trimestres["casos"],
+                color=np.where(trimestres["meses_con_extracto"] > 0, AZUL, LINEA), width=0.7)
+    ejes[1].set_xticks(range(len(trimestres)), etq_t, rotation=90, fontsize=7.2)
+    ejes[1].set_title("b   trimestre", fontsize=9.5)
+    ejes[2].bar(range(len(anios)), anios["casos"], color=AZUL, width=0.6)
+    ejes[2].set_xticks(range(len(anios)), [str(int(a)) for a in anios["anio"]], rotation=90, fontsize=7.2)
     for xi, (v, m) in enumerate(zip(anios["casos"], anios["meses_con_extracto"])):
-        ejes[2].text(xi, v, f"{v / 1e6:.2f} M\n({int(m)} mes{'es' if m != 1 else ''})", ha="center", va="bottom",
-                     fontsize=8.5, color=TEXTO_2)
-    ejes[2].set_title("Año", fontsize=10)
+        dentro = v > 1e6
+        ejes[2].text(xi, v - 70000 if dentro else v + 40000, f"{int(m)} mes" + ("es" if m != 1 else ""),
+                     ha="center", va="top" if dentro else "bottom", fontsize=7.2, rotation=90 if dentro else 0,
+                     color="white" if dentro else GRIS)
+    ejes[2].set_title("c   año", fontsize=9.5)
     for ax in ejes:
-        ax.grid(axis="x", visible=False)
-    ejes[0].yaxis.set_major_formatter(MILES)
-    ejes[0].set_ylabel("Casos")
-    ejes[2].set_ylim(0, anios["casos"].max() * 1.18)
-    titulo(fig, "Cubo 1D tiempo: roll-up mes → trimestre → año")
-    fig.tight_layout()
-    nota(fig, "En gris, los meses y trimestres que no cubre ningún extracto (255 casos en total). "
-              "El año 2022 junta seis meses de datos y 2023 solo uno: la comparación entre años no es justa.")
+        solo_eje_y(ax)
+    ejes[0].set_yticks(np.arange(0, 2.01e6, 0.5e6))
+    ejes[0].yaxis.set_major_formatter(FuncFormatter(lambda x, _: f"{x / 1e6:.1f} M" if x else "0"))
+    ejes[0].set_ylabel("Casos por inicio de síntomas")
+    ejes[0].set_ylim(0, 2.3e6)
+    encabezado(fig, "Roll-up del tiempo: mes, trimestre y año",
+               "Al subir, los meses se suman. En el año, 2022 junta seis meses de datos y 2023 solo uno.")
     guardar(fig, "p4_03_rollup_tiempo")
 
 
 # ---------------------------------------------------------------------------------------
-# 2D municipio x tipo de paciente
+# Figura 4. Cubo 2D municipio x tipo: roll-up a entidad y drill-down a la CDMX
 # ---------------------------------------------------------------------------------------
 def rollup_entidad():
     df = leer("o13_2d_rollup_municipio_entidad")
-    nacional = df[df["nivel"] == "país"].iloc[0]
-    ent = df[df["nivel"] == "entidad"].sort_values("hospitalizacion_pct")
+    nacional = float(df[df["nivel"] == "país"].iloc[0]["hospitalizacion_pct"])
+    ent = df[df["nivel"] == "entidad"].sort_values("hospitalizacion_pct").reset_index(drop=True)
     cdmx = leer("o15_2d_drilldown_cdmx")
-    cdmx = cdmx[cdmx["casos"] >= 100].sort_values("hospitalizacion_pct")
-    fig, (izq, der) = plt.subplots(1, 2, figsize=(12, 8), width_ratios=[1.25, 1])
-    colores = [NARANJA if e == "CIUDAD DE MÉXICO" else AZUL for e in ent["ambito"]]
-    izq.barh(ent["ambito"].map(nombre_propio), ent["hospitalizacion_pct"], color=colores, height=0.75)
-    izq.axvline(nacional["hospitalizacion_pct"], color=TEXTO_2, linewidth=1, linestyle="--")
-    izq.text(nacional["hospitalizacion_pct"] + 0.15, -1.1, f"Nacional {nacional['hospitalizacion_pct']:.2f} %",
-             fontsize=8.5, color=TEXTO_2)
-    rotular_barras_h(izq, ent["hospitalizacion_pct"].tolist(), "{:.2f}")
-    izq.tick_params(axis="y", labelsize=8.5)
-    izq.grid(axis="y", visible=False)
-    izq.set_xlabel("Hospitalizados / casos (%)")
-    izq.set_title("Roll-up a entidad", fontsize=10)
-    der.barh(cdmx["nombre_municipio"].map(nombre_propio), cdmx["hospitalizacion_pct"], color=NARANJA, height=0.7)
-    rotular_barras_h(der, cdmx["hospitalizacion_pct"].tolist(), "{:.2f}", tope=ent["hospitalizacion_pct"].max())
-    der.tick_params(axis="y", labelsize=8.5)
-    der.grid(axis="y", visible=False)
-    der.set_xlabel("Hospitalizados / casos (%)")
-    der.set_title("Drill-down: alcaldías de la Ciudad de México", fontsize=10)
-    titulo(fig, "Cubo 2D municipio × tipo de paciente: porcentaje de hospitalizados")
-    fig.tight_layout()
-    nota(fig, "Las dos gráficas usan la misma escala. La Ciudad de México tiene el 31.9 % de los casos y una "
-              "hospitalización de 1.78 %. Se omite el municipio NO ESPECIFICADO (4 casos).")
+    cdmx = cdmx[cdmx["casos"] >= 100].sort_values("hospitalizacion_pct").reset_index(drop=True)
+    fig, (izq, der) = plt.subplots(1, 2, figsize=(ANCHO, 6.3), width_ratios=[1.2, 1])
+    plt.subplots_adjust(wspace=0.62)
+    for ax, d, etiqueta, destacar in [(izq, ent, "ambito", "CIUDAD DE MÉXICO"), (der, cdmx, "nombre_municipio", None)]:
+        y = np.arange(len(d))
+        colores = [NARANJA if destacar is None or n == destacar else AZUL for n in d[etiqueta]]
+        ax.hlines(y, 0, d["hospitalizacion_pct"], color=colores, lw=1.1)
+        for yi, v, c in zip(y, d["hospitalizacion_pct"], colores):
+            ax.plot(v, yi, "o", color=c, markersize=4.2, zorder=4)
+            ax.text(v + 0.3, yi, f"{v:.2f}", va="center", fontsize=6.8, color=GRIS)
+        ax.set_yticks(y, [nombre_propio(n) for n in d[etiqueta]], fontsize=7.4)
+        ax.set_ylim(-0.7, len(d) - 0.3)
+        ax.set_xlim(0, 13)
+        ax.set_xticks([0, 4, 8, 12])
+        ax.text(nacional, len(d) - 0.25, f"nacional {nacional:.2f} %", fontsize=6.8, color=GRIS, ha="center",
+                va="bottom")
+        ax.axvline(nacional, color=GRIS_SUAVE, lw=0.8, ls=(0, (3, 2)))
+        ax.grid(axis="y", visible=False)
+        ax.tick_params(axis="y", length=0)
+        ax.set_xlabel("Hospitalizados entre casos (%)")
+    izq.set_title("Roll-up a entidad", fontsize=9, pad=14)
+    der.set_title("Drill-down: las alcaldías de la CDMX", fontsize=9, pad=14)
+    letra(izq, "a", x=-0.47)
+    letra(der, "b", x=-0.45)
+    fila = int(ent.index[ent["ambito"] == "CIUDAD DE MÉXICO"][0])
+    izq.text(5.4, fila, "con el 31.9 % de los casos del país", fontsize=7.2, color=NARANJA, va="center")
+    encabezado(fig, "Cubo municipio × tipo de paciente: qué parte de los casos termina en el hospital",
+               "Las dos escalas son iguales. La CDMX tiene casi un tercio de los casos y una de las proporciones más bajas.")
     guardar(fig, "p4_04_rollup_entidad_drilldown_cdmx")
 
 
-def dice_iztapalapa_gam():
-    df = leer("o12_2d_dice_hospitalizados_iztapalapa_gam").set_index("ambito")
-    orden = ["IZTAPALAPA", "GUSTAVO A. MADERO", "CIUDAD DE MÉXICO", "NACIONAL"]
-    df = df.loc[orden]
-    medidas = [("letalidad_pct", "Letalidad entre\nconfirmados (%)", "{:.1f}"),
-               ("uci_pct", "Ingreso a UCI (%)", "{:.2f}"),
-               ("edad_prom", "Edad promedio (años)", "{:.1f}"),
-               ("dias_ingreso_prom", "Días de síntomas\na ingreso", "{:.2f}")]
-    fig, ejes = plt.subplots(1, 4, figsize=(12, 3.6), sharey=True)
-    colores = [NARANJA, NARANJA, NEUTRO, NEUTRO]
-    etiquetas = ["Iztapalapa", "Gustavo A. Madero", "CDMX completa", "Nacional"]
-    for ax, (col, nombre, fmt) in zip(ejes, medidas):
-        ax.barh(etiquetas[::-1], df[col].values[::-1], color=colores[::-1], height=0.6)
-        rotular_barras_h(ax, df[col].values[::-1].tolist(), fmt)
-        ax.set_title(nombre, fontsize=10)
-        ax.grid(axis="y", visible=False)
-    titulo(fig, "Dice: hospitalizados de Iztapalapa y Gustavo A. Madero contra su entidad y el país")
-    fig.tight_layout()
-    nota(fig, "Hospitalizados: Iztapalapa 1,983, Gustavo A. Madero 1,966, Ciudad de México 11,902 y nacional 101,630.")
-    guardar(fig, "p4_05_dice_iztapalapa_gam")
-
-
 # ---------------------------------------------------------------------------------------
-# 2D tipo de paciente x tiempo
+# Figura 5. Cubo 2D tipo x tiempo: drill-down mes -> semana -> día
 # ---------------------------------------------------------------------------------------
 def drilldown_tiempo():
     mes = leer("o18_2d_tipo_por_mes")
-    mes = mes[mes["anio_mes"].isin(MESES)]
+    mes = mes[mes["anio_mes"].isin(MESES)].reset_index(drop=True)
     sem = leer("o19_2d_tipo_por_semana")
     sem["inicio_semana"] = pd.to_datetime(sem["inicio_semana"])
     sem = sem[(sem["ambulatorios"] + sem["hospitalizados"]) >= 1000]
@@ -257,185 +437,207 @@ def drilldown_tiempo():
     dia["fecha"] = pd.to_datetime(dia["fecha"])
     dia = dia[(dia["fecha"] >= "2022-01-01") & (dia["fecha"] <= "2022-06-15")]
 
-    fig = plt.figure(figsize=(10, 10.5))
-    rejilla = fig.add_gridspec(3, 2, height_ratios=[1, 1.1, 1.1], width_ratios=[4.2, 1])
-    ax = fig.add_subplot(rejilla[0, :])
+    fig = plt.figure(figsize=(ANCHO, 7.8))
+    rej = fig.add_gridspec(3, 2, height_ratios=[1, 1.05, 1.0], width_ratios=[4.3, 1], hspace=0.62, wspace=0.06)
+    ax = fig.add_subplot(rej[0, :])
     x = np.arange(len(mes))
     for k, (tipo, col) in enumerate([("AMBULATORIO", "ambulatorios"), ("HOSPITALIZADO", "hospitalizados")]):
         indice = 100 * mes[col] / mes[col].max()
-        barras = ax.bar(x + (k - 0.5) * 0.38, indice, width=0.38, color=COLOR_TIPO[tipo], label=ETIQUETA_TIPO[tipo])
-        for b, v, n in zip(barras, indice, mes[col]):
-            ax.text(b.get_x() + b.get_width() / 2, v + 1.5, f"{n:,.0f}", ha="center", fontsize=7.5, color=TEXTO_2,
-                    rotation=90, va="bottom")
+        ax.bar(x + (k - 0.5) * 0.36, indice, width=0.34, color=COLOR_TIPO[tipo])
     ax.set_xticks(x, [ETIQUETA_MES[m] for m in mes["anio_mes"]])
-    ax.set_ylim(0, 135)
-    ax.set_ylabel("% del máximo mensual del tipo")
+    ax.tick_params(axis="x", length=0)
+    ax.set_ylim(0, 112)
+    ax.set_ylabel("% del máximo del tipo")
     ax.grid(axis="x", visible=False)
-    ax.legend(loc="upper right")
-    ax.set_title("Mes: el máximo de ambulatorios cae en enero y el de hospitalizados en febrero", fontsize=10)
+    ax.set_title("Mes: el máximo de ambulatorios cae en enero y el de hospitalizados en febrero", fontsize=9)
+    ax.text(6.45, 104, "Ambulatorios", color=AZUL, ha="right", fontsize=8.5)
+    ax.text(6.45, 92, "Hospitalizados", color=NARANJA, ha="right", fontsize=8.5)
+    letra(ax, "a", x=-0.05)
 
-    ax22 = fig.add_subplot(rejilla[1, 0])
-    ax23 = fig.add_subplot(rejilla[1, 1], sharey=ax22)
-    for ax, anio in [(ax22, 2022), (ax23, 2023)]:
-        d = sem[sem["anio_epi"] == anio] if anio == 2023 else sem[sem["anio_epi"] <= 2022]
+    ax22 = fig.add_subplot(rej[1, 0])
+    ax23 = fig.add_subplot(rej[1, 1], sharey=ax22)
+    for axs, d in [(ax22, sem[sem["anio_epi"] <= 2022]), (ax23, sem[sem["anio_epi"] == 2023])]:
         for tipo, col in [("AMBULATORIO", "indice_ambulatorios"), ("HOSPITALIZADO", "indice_hospitalizados")]:
-            ax.plot(d["inicio_semana"], d[col], color=COLOR_TIPO[tipo], linewidth=2, marker="o", markersize=3.5,
-                    label=ETIQUETA_TIPO[tipo])
-        ax.xaxis.set_major_formatter(DateFormatter("%d/%m/%y"))
-        ax.tick_params(axis="x", rotation=30)
-        if anio == 2023:
-            ax.set_xticks(d["inicio_semana"])
-            ax.set_xlim(d["inicio_semana"].min() - pd.Timedelta(days=3), d["inicio_semana"].max() + pd.Timedelta(days=3))
-    ax22.axvline(pd.Timestamp("2022-01-30"), color=TEXTO_2, linewidth=1, linestyle=":")
-    ax22.text(pd.Timestamp("2022-02-03"), 103, "Semana 5 (30 ene a 5 feb): máximo de los dos", fontsize=8.5, color=TEXTO_2)
-    ax22.set_ylim(0, 112)
-    ax22.set_ylabel("% del máximo semanal del tipo")
-    ax22.legend(loc="center right")
-    ax22.set_title("Semana: los máximos coinciden, pero los hospitalizados suben después y bajan lento", fontsize=10)
-    ax23.set_title("Ene 2023", fontsize=10)
+            axs.plot(d["inicio_semana"], d[col], color=COLOR_TIPO[tipo], marker="o")
+    ax22.axvline(pd.Timestamp("2022-01-30"), color=GRIS_SUAVE, lw=0.8, ls=(0, (3, 2)))
+    ax22.text(pd.Timestamp("2022-02-03"), 103, "semana 5 (30 ene a 5 feb):\nel máximo de los dos", fontsize=7.2,
+              color=GRIS, va="top")
+    ax22.set_ylim(0, 110)
+    ax22.set_ylabel("% del máximo semanal")
+    ax22.xaxis.set_major_locator(MonthLocator())
+    ax22.xaxis.set_major_formatter(MES_CORTO)
+    ax23.set_xticks(sem[sem["anio_epi"] == 2023]["inicio_semana"])
+    ax23.xaxis.set_major_formatter(FuncFormatter(lambda v, _: matplotlib.dates.num2date(v).strftime("%d") + " ene"))
+    ax23.set_xlim(pd.Timestamp("2022-12-28"), pd.Timestamp("2023-01-12"))
     ax23.tick_params(axis="y", labelleft=False)
+    ax23.text(0.5, 0.97, "2023", transform=ax23.transAxes, fontsize=8, color=GRIS, ha="center", va="top")
+    ax22.set_title("Semana: el máximo coincide y los hospitalizados bajan más lento", fontsize=9)
+    letra(ax22, "b", x=-0.06)
 
-    ax = fig.add_subplot(rejilla[2, :])
-    ax.plot(dia["fecha"], dia["ambulatorios"], color=AZUL, linewidth=1.2)
+    ax = fig.add_subplot(rej[2, :])
+    ax.plot(dia["fecha"], dia["ambulatorios"], color=AZUL, lw=0.9)
     lunes = dia[dia["dia_semana"] == 1]
-    ax.scatter(lunes["fecha"], lunes["ambulatorios"], color=AZUL, s=14, zorder=3, label="Lunes")
+    ax.plot(lunes["fecha"], lunes["ambulatorios"], "o", color=AZUL, markersize=3.0)
     ax.yaxis.set_major_formatter(MILES)
-    ax.xaxis.set_major_formatter(DateFormatter("%d/%m/%y"))
+    ax.xaxis.set_major_locator(MonthLocator())
+    ax.xaxis.set_major_formatter(MES_CORTO)
     ax.set_ylabel("Ambulatorios por día")
-    ax.legend(loc="upper right")
-    ax.set_title("Día: aparece un ciclo semanal con máximos en lunes que no se ve en semanas ni meses", fontsize=10)
-    titulo(fig, "Cubo 2D tipo de paciente × tiempo: drill-down mes → semana → día")
-    fig.tight_layout()
-    nota(fig, "Semanas con menos de 1,000 casos omitidas. En el panel de día se muestra enero a junio de 2022.", y=-0.005)
-    guardar(fig, "p4_06_drilldown_tiempo")
-
-
-def slice_hospitalizados_semana():
-    df = leer("o22_2d_slice_hospitalizados_por_semana")
-    df["inicio_semana"] = pd.to_datetime(df["inicio_semana"])
-    df = df[df["hospitalizados"] >= 500]
-    res = leer("h06_hospitalizados_por_resultado_y_mes")
-    fig, ejes = plt.subplots(1, 3, figsize=(13, 4.4), width_ratios=[1.5, 0.35, 1.2])
-    for ax, d in [(ejes[0], df[df["anio_epi"] <= 2022]), (ejes[1], df[df["anio_epi"] == 2023])]:
-        ax.plot(d["inicio_semana"], d["confirmados_pct"], color=NARANJA, linewidth=2, marker="o", markersize=3.5,
-                label="Confirmados entre hospitalizados")
-        ax.plot(d["inicio_semana"], d["letalidad_pct"], color=TEXTO_2, linewidth=2, marker="o", markersize=3.5,
-                label="Letalidad entre hospitalizados confirmados")
-        ax.set_ylim(0, 80)
-        ax.xaxis.set_major_formatter(DateFormatter("%d/%m/%y"))
-        ax.tick_params(axis="x", rotation=30)
-    ejes[1].set_xticks(df[df["anio_epi"] == 2023]["inicio_semana"])
-    ejes[1].set_xlim(pd.Timestamp("2022-12-29"), pd.Timestamp("2023-01-11"))
-    ejes[0].set_ylabel("%")
-    ejes[0].legend(loc="upper right")
-    ejes[0].set_title("Slice HOSPITALIZADO por semana", fontsize=10)
-    ejes[1].set_title("Ene 2023", fontsize=10)
-    ejes[1].tick_params(axis="y", labelleft=False)
-    ax = ejes[2]
-    x = np.arange(len(res))
-    abajo = np.zeros(len(res))
-    for col, color, nombre in [("confirmados_pct", NARANJA, "Confirmado"), ("negativos_pct", AZUL, "Negativo"),
-                               ("sin_resultado_pct", NEUTRO, "Sin resultado")]:
-        ax.bar(x, res[col], bottom=abajo, color=color, width=0.65, label=nombre)
-        abajo += res[col].values
-    for xi, v in zip(x, res["confirmados_pct"]):
-        ax.text(xi, v / 2, f"{v:.0f}", ha="center", va="center", fontsize=8.5, color="white")
-    ax.set_xticks(x, [ETIQUETA_MES[m] for m in res["anio_mes"]])
-    ax.set_ylim(0, 100)
-    ax.set_ylabel("% de los hospitalizados")
-    ax.grid(axis="x", visible=False)
-    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3)
-    ax.set_title("Resultado de los hospitalizados por mes", fontsize=10)
-    titulo(fig, "Después de la ola, la mayoría de los hospitalizados del registro no tenía COVID confirmado")
-    fig.tight_layout()
-    nota(fig, "Semanas con menos de 500 hospitalizados omitidas. Resultado según la clasificación final.", y=-0.06)
-    guardar(fig, "p4_07_slice_hospitalizados_semana")
+    ax.text(pd.Timestamp("2022-06-14"), 36000, "cada punto es un lunes", fontsize=7.5, color=GRIS, ha="right")
+    ax.set_title("Día: aparece un ciclo semanal, con máximos en lunes, que no se ve por semana ni por mes",
+                 fontsize=9)
+    letra(ax, "c", x=-0.05)
+    encabezado(fig, "Drill-down del tiempo en el cubo tipo de paciente × tiempo",
+               "En (a) y (b), cada serie está escalada a su propio máximo (100) para comparar su forma.")
+    guardar(fig, "p4_05_drilldown_tiempo")
 
 
 # ---------------------------------------------------------------------------------------
-# 3D tipo de paciente x municipio x mes
+# Figura 6. Slice HOSPITALIZADO en el tiempo: quiénes eran los hospitalizados
+# ---------------------------------------------------------------------------------------
+def slice_hospitalizados_semana():
+    df = leer("o22_2d_slice_hospitalizados_por_semana")
+    df["inicio_semana"] = pd.to_datetime(df["inicio_semana"])
+    df = df[(df["hospitalizados"] >= 500) & (df["anio_epi"] <= 2022)]
+    res = leer("h06_hospitalizados_por_resultado_y_mes")
+    fig, (izq, der) = plt.subplots(1, 2, figsize=(ANCHO, 2.95), width_ratios=[1.35, 1])
+    plt.subplots_adjust(wspace=0.3)
+    izq.plot(df["inicio_semana"], df["confirmados_pct"], color=NARANJA, marker="o")
+    izq.plot(df["inicio_semana"], df["letalidad_pct"], color=TINTA, marker="o")
+    izq.text(pd.Timestamp("2022-01-27"), 74, "confirmados entre\nhospitalizados", color=NARANJA, fontsize=7.8)
+    izq.text(pd.Timestamp("2022-03-25"), 27, "letalidad entre hospitalizados\nconfirmados", color=TINTA, fontsize=7.8)
+    izq.set_ylim(0, 85)
+    izq.set_ylabel("%")
+    izq.xaxis.set_major_locator(MonthLocator())
+    izq.xaxis.set_major_formatter(MES_CORTO)
+    izq.set_title("a   Por semana, enero a junio de 2022", fontsize=9)
+    x = np.arange(len(res))
+    abajo = np.zeros(len(res))
+    for col, color in [("confirmados_pct", NARANJA), ("negativos_pct", "#a9c9ee"), ("sin_resultado_pct", LINEA)]:
+        der.bar(x, res[col], bottom=abajo, color=color, width=0.66)
+        abajo += res[col].values
+    for xi, v in zip(x, res["confirmados_pct"]):
+        der.text(xi, v + 1.5, f"{v:.0f}", ha="center", va="bottom", fontsize=7.2, color=TINTA)
+    der.set_xticks(x, [ETIQUETA_MES[m] for m in res["anio_mes"]], fontsize=7.2, rotation=90)
+    der.set_ylim(0, 100)
+    der.set_ylabel("% de los hospitalizados")
+    solo_eje_y(der)
+    der.text(3, 55, "negativo", ha="center", fontsize=8, color="#1d4f8f")
+    der.text(0, 30, "confirmado", ha="center", va="center", fontsize=7.4, color="white", rotation=90)
+    der.set_title("b   Resultado por mes", fontsize=9)
+    encabezado(fig, "Slice en HOSPITALIZADO a lo largo del tiempo",
+               "Después de la ola, la mayoría de los hospitalizados del registro salió negativa a COVID-19.")
+    guardar(fig, "p4_06_slice_hospitalizados_resultado")
+
+
+# ---------------------------------------------------------------------------------------
+# Figura 7. Cubo 3D: tipo x municipio x mes (los 15 municipios con más casos)
 # ---------------------------------------------------------------------------------------
 def heatmap_3d():
     df = leer("o27_3d_matriz_top15")
     df["etiqueta"] = [nombre_propio(m) + ("" if e == "CIUDAD DE MÉXICO" else f" ({nombre_propio(e)})")
                       for m, e in zip(df["nombre_municipio"], df["nombre_entidad"])]
-    fig, ejes = plt.subplots(1, 2, figsize=(13, 6.8), sharey=True)
-    for ax, tipo, mapa in [(ejes[0], "AMBULATORIO", SECUENCIAL), (ejes[1], "HOSPITALIZADO", SECUENCIAL_NARANJA)]:
+    mapas = {"AMBULATORIO": LinearSegmentedColormap.from_list("az", ["#ffffff", "#cfe1f7", "#6ea4e6", AZUL, "#123f78"]),
+             "HOSPITALIZADO": LinearSegmentedColormap.from_list("na", ["#ffffff", "#fbd9c8", "#f39a70", NARANJA, "#8f3410"])}
+    fig, ejes = plt.subplots(1, 2, figsize=(ANCHO, 4.9), sharey=True)
+    plt.subplots_adjust(wspace=0.05)
+    for ax, tipo in zip(ejes, ["AMBULATORIO", "HOSPITALIZADO"]):
         d = df[df["tipo_paciente_desc"] == tipo].set_index("etiqueta")[MESES].fillna(0)
-        # Porcentaje de los casos de ese municipio y tipo que cae en cada mes: así se ve cuándo,
-        # sin que los municipios grandes dominen la escala.
         pct = d.div(d.sum(axis=1), axis=0) * 100
-        img = ax.imshow(pct.values, cmap=mapa, aspect="auto", vmin=0, vmax=60)
+        ax.imshow(pct.values, cmap=mapas[tipo], aspect="auto", vmin=0, vmax=55)
         for i in range(pct.shape[0]):
             for j in range(pct.shape[1]):
                 v = pct.iat[i, j]
-                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=7.5, color="white" if v > 33 else TEXTO)
-        ax.set_xticks(range(len(MESES)), [ETIQUETA_MES[m] for m in MESES], rotation=45)
-        ax.set_yticks(range(len(pct)), pct.index, fontsize=8.5)
-        sin_marco(ax)
-        ax.set_title(f"{ETIQUETA_TIPO[tipo]}: % de sus casos en cada mes", fontsize=10)
-        fig.colorbar(img, ax=ax, shrink=0.6, pad=0.02)
-    titulo(fig, "Cubo 3D tipo de paciente × municipio × mes: los 15 municipios con más casos")
-    fig.tight_layout()
-    nota(fig, "Cada renglón suma 100 dentro de su panel. Los ambulatorios se concentran en enero y los hospitalizados "
-              "en febrero en casi todos los municipios.")
-    guardar(fig, "p4_08_heatmap_3d")
+                ax.text(j, i, f"{v:.0f}", ha="center", va="center", fontsize=6.8,
+                        color="white" if v > 30 else TINTA)
+        ax.set_xticks(range(len(MESES)), [ETIQUETA_MES[m] for m in MESES], fontsize=7.2, rotation=45, ha="right",
+                      rotation_mode="anchor")
+        ax.set_yticks(range(len(pct)), pct.index, fontsize=7.4)
+        ax.set_xticks(np.arange(-0.5, len(MESES)), minor=True)
+        ax.set_yticks(np.arange(-0.5, len(pct)), minor=True)
+        ax.grid(which="minor", color="white", linewidth=1.2)
+        ax.grid(which="major", visible=False)
+        ax.tick_params(which="both", length=0)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.set_title(NOMBRE_TIPO[tipo], fontsize=9, color=COLOR_TIPO[tipo])
+    letra(ejes[0], "a", x=-0.02)
+    letra(ejes[1], "b", x=-0.02)
+    encabezado(fig, "Cubo 3D: en qué mes se concentraron los casos de cada municipio",
+               "Los 15 municipios con más casos. Cada renglón suma 100 dentro de su panel.")
+    guardar(fig, "p4_07_heatmap_3d")
 
 
-def dice_3d_semana():
-    df = leer("o25_3d_drilldown_semana")
-    df["inicio_semana"] = pd.to_datetime(df["inicio_semana"])
-    # Tres medidas de escala distinta: un panel para cada una, con el eje x compartido.
-    fig, ejes = plt.subplots(3, 1, figsize=(10, 8), sharex=True, height_ratios=[1.1, 1, 1])
-    estilos = {"IZTAPALAPA": "-", "GUSTAVO A. MADERO": "--"}
-    for mun, d in df.groupby("nombre_municipio"):
-        ejes[0].plot(d["inicio_semana"], d["ambulatorios"], color=AZUL, linestyle=estilos[mun], linewidth=2,
-                     marker="o", markersize=3.5, label=nombre_propio(mun))
-        ejes[1].plot(d["inicio_semana"], d["hospitalizados"], color=NARANJA, linestyle=estilos[mun], linewidth=2,
-                     marker="o", markersize=3.5, label=nombre_propio(mun))
-        ejes[2].plot(d["inicio_semana"], d["hospitalizacion_pct"], color=TEXTO_2, linestyle=estilos[mun], linewidth=2,
-                     marker="o", markersize=3.5, label=nombre_propio(mun))
-    ejes[0].yaxis.set_major_formatter(MILES)
-    ejes[0].set_ylabel("Ambulatorios")
-    ejes[1].set_ylabel("Hospitalizados")
-    ejes[2].set_ylabel("Hospitalizados / casos (%)")
-    for ax in ejes:
-        ax.legend(loc="upper right" if ax is not ejes[2] else "upper left", fontsize=8.5)
-    ejes[2].xaxis.set_major_formatter(DateFormatter("%d/%m/%y"))
-    ejes[2].set_xlabel("Inicio de la semana epidemiológica")
-    titulo(fig, "Dice 3D: Iztapalapa y Gustavo A. Madero, enero a marzo de 2022, drill-down a semana")
-    fig.tight_layout()
-    nota(fig, "Línea continua: Iztapalapa. Línea discontinua: Gustavo A. Madero. Cada panel tiene su propia escala.")
-    guardar(fig, "p4_09_dice_3d_semana")
+# ---------------------------------------------------------------------------------------
+# Figura 8. Contraste de la hipótesis de la Ciudad de México
+# ---------------------------------------------------------------------------------------
+def hipotesis_cdmx():
+    df = leer("h01_mezcla_de_atencion_por_entidad")
+    r = leer("h02_correlacion_entre_entidades").set_index("factor")["r_con_hospitalizacion"]
+    fig, ejes = plt.subplots(1, 2, figsize=(ANCHO, 2.9), sharey=True)
+    plt.subplots_adjust(wspace=0.08)
+    tam = 8 + 140 * df["casos"] / df["casos"].max()
+    destacar = {"CIUDAD DE MÉXICO": "CDMX", "MÉXICO": "Edo. de México", "NUEVO LEÓN": "Nuevo León",
+                "TABASCO": "Tabasco", "CHIAPAS": "Chiapas"}
+    for ax, col, nombre, clave in [(ejes[0], "antigeno_pct", "Casos con prueba de antígeno (%)", "prueba de antígeno"),
+                                   (ejes[1], "sector_privado_pct", "Casos atendidos en unidad privada (%)", "sector privado")]:
+        colores = [NARANJA if e == "CIUDAD DE MÉXICO" else AZUL for e in df["nombre_entidad"]]
+        ax.scatter(df[col], df["hospitalizacion_pct"], s=tam, c=colores, alpha=0.55, edgecolors="white",
+                   linewidths=0.6)
+        for _, f in df[df["nombre_entidad"].isin(destacar)].iterrows():
+            nombre_e = f["nombre_entidad"]
+            dx, dy, ha = 6, 3, "left"
+            if col == "antigeno_pct" and nombre_e in ("NUEVO LEÓN", "MÉXICO"):
+                dx, ha = -7, "right"
+            if col == "sector_privado_pct" and nombre_e == "NUEVO LEÓN":
+                dy = -10
+            ax.annotate(destacar[nombre_e], (f[col], f["hospitalizacion_pct"]), xytext=(dx, dy),
+                        textcoords="offset points", fontsize=7.2, ha=ha,
+                        color=NARANJA if nombre_e == "CIUDAD DE MÉXICO" else GRIS)
+        ax.set_xlabel(nombre)
+    ejes[0].set_ylabel("Hospitalizados entre casos (%)")
+    ejes[0].set_ylim(0, 12.5)
+    ejes[0].set_title(f"a   Prueba de antígeno:  $r = {r['prueba de antígeno']:.2f}$", fontsize=9)
+    ejes[1].set_title(f"b   Unidad privada:  $r = {r['sector privado']:.2f}$", fontsize=9)
+    encabezado(fig, "¿Por qué la CDMX hospitaliza tan poco? Dos explicaciones frente a los datos",
+               "Cada punto es una entidad, de tamaño proporcional a sus casos. El antígeno no separa a la CDMX. El sector privado sí.")
+    guardar(fig, "p4_08_hipotesis_cdmx")
 
 
+# ---------------------------------------------------------------------------------------
+# Figura 9. El ciclo semanal: inicio de síntomas contra ingreso
+# ---------------------------------------------------------------------------------------
 def dia_de_semana():
     df = leer("h04_dia_de_semana_sintomas_e_ingreso")
-    fig, ax = plt.subplots(figsize=(8.5, 3.8))
+    fig, ax = plt.subplots(figsize=(ANCHO, 2.7))
     x = np.arange(7)
-    ax.bar(x - 0.2, df["pct_inicios_sintomas"], width=0.4, color=AZUL, label="Inicio de síntomas")
-    ax.bar(x + 0.2, df["pct_ingresos"], width=0.4, color=NEUTRO, label="Ingreso a la unidad")
-    ax.axhline(100 / 7, color=TEXTO_2, linewidth=1, linestyle=":")
-    ax.text(6.45, 100 / 7 + 0.3, "14.3 %", fontsize=8.5, color=TEXTO_2, ha="right")
+    ax.bar(x - 0.19, df["pct_inicios_sintomas"], width=0.36, color=AZUL)
+    ax.bar(x + 0.19, df["pct_ingresos"], width=0.36, color=LINEA)
+    ax.axhline(100 / 7, color=GRIS_SUAVE, lw=0.8, ls=(0, (3, 2)))
+    for xi, v in zip(x, df["pct_inicios_sintomas"]):
+        ax.text(xi - 0.19, v + 0.3, f"{v:.1f}", ha="center", fontsize=6.8, color=AZUL)
+    for xi, v in zip(x, df["pct_ingresos"]):
+        ax.text(xi + 0.19, v + 0.3, f"{v:.1f}", ha="center", fontsize=6.8, color=GRIS)
     ax.set_xticks(x, DIAS)
     ax.set_ylabel("% de los casos")
-    ax.grid(axis="x", visible=False)
-    ax.legend(loc="upper right")
-    ax.set_title("Casos por día de la semana de inicio de síntomas y de ingreso")
-    nota(fig, "La línea punteada es el 14.3 % que tendría cada día si los casos se repartieran igual.")
-    guardar(fig, "p4_10_dia_de_semana")
+    ax.set_ylim(0, 23.5)
+    solo_eje_y(ax)
+    ax.text(0.995, 0.99, "inicio de síntomas", color=AZUL, transform=ax.transAxes, ha="right", va="top", fontsize=8.5)
+    ax.text(0.995, 0.90, "ingreso a la unidad", color=GRIS, transform=ax.transAxes, ha="right", va="top", fontsize=8.5)
+    encabezado(fig, "El lunes y el fin de semana",
+               "Casos por día de inicio de síntomas y por día de ingreso. Punteado: 14.3 %, si todos los días pesaran igual.")
+    guardar(fig, "p4_09_dia_de_semana")
 
 
 if __name__ == "__main__":
+    preparar_estilo()
     os.makedirs(SALIDA, exist_ok=True)
-    cubo_0d()
+    operaciones_olap()
     slice_hospitalizado()
     rollup_tiempo()
     rollup_entidad()
-    dice_iztapalapa_gam()
     drilldown_tiempo()
     slice_hospitalizados_semana()
     heatmap_3d()
-    dice_3d_semana()
+    hipotesis_cdmx()
     dia_de_semana()
     print("Listo. Revisa la carpeta graficas/.")

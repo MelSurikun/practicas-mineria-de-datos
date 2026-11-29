@@ -144,7 +144,8 @@ Practica04_Equipo3_MD/
 │   ├── diagrama_lattice.py       dibuja diagramas/lattice.png y lattice_n5.png
 │   ├── costo_lattice.py          mide el costo de materializar todos los cubos
 │   ├── exportar_consultas.py     (P2) cada bloque -- @consulta a un CSV en evidencias/<carpeta>/
-│   ├── graficar_p4.py            (P2) una gráfica por cubo explorado, en graficas/
+│   ├── graficar_p4.py            (P2) las figuras de la exploración, en graficas/
+│   ├── fuentes/                  (P2) Computer Modern Unicode (licencia OFL) para las figuras
 │   ├── metabase_dashboard.py     (P2) arma el dashboard «P4 Lattice COVID» con la API de Metabase
 │   └── llm_cubos.py              (P2) prompts de tres cubos y su corrida en LLM locales con Ollama
 ├── diagramas/                    lattice.png (n = 3) y lattice_n5.png (n = 5)
@@ -193,7 +194,7 @@ Después de lo anterior (hacen falta las vistas `olap.cubo_*`), en la misma term
 
 ```powershell
 python scripts/exportar_consultas.py sql/olap olap     # las 36 consultas de exploración a evidencias/olap/ (menos de 1 minuto)
-python scripts/graficar_p4.py                          # 10 gráficas en graficas/
+python scripts/graficar_p4.py                          # 9 figuras en graficas/
 $env:MB_USUARIO = "<correo de Metabase>"
 $env:MB_CONTRASENA = "<contraseña de Metabase>"
 python scripts/metabase_dashboard.py                   # dashboard en Metabase (guía, sección 7)

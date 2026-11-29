@@ -10,12 +10,12 @@ Dos limitaciones valen para todos los cubos. La primera es que los extractos son
 
 | Nivel | Cubo | Operación | Hallazgo principal | Consultas | Gráfica |
 |---|---|---|---|---|---|
-| 0D | Total | Agregación total | 2,099,997 casos, 42.0 % confirmados, 4.84 % hospitalizados, letalidad de 1.126 % | o01 a o04 | p4_01 |
+| 0D | Total | Agregación total | 2,099,997 casos, 42.0 % confirmados, 4.84 % hospitalizados, letalidad de 1.126 % | o01 a o04 | p4_01 (esquema de las operaciones) |
 | 1D | Tipo de paciente | Slice en HOSPITALIZADO | Los hospitalizados son 4.84 % de los casos y concentran el 99.87 % de las defunciones | o05 a o07 | p4_02 |
 | 1D | Mes | Roll-up mes → trimestre → año | El 34 % de los casos inició síntomas en enero de 2022. El roll-up a año compara 6 meses contra 1 | o08 a o10 | p4_03 |
-| 2D | Municipio × tipo de paciente | Dice, roll-up y drill-down | La Ciudad de México tiene el 31.9 % de los casos y solo 1.78 % de hospitalización | o11 a o16 | p4_04, p4_05 |
-| 2D | Tipo de paciente × tiempo | Drill-down y slice | Por mes, el pico de hospitalizados parece un mes tarde. Por semana coincide con el de ambulatorios | o17 a o22 | p4_06, p4_07, p4_10 |
-| 3D | Tipo de paciente × municipio × mes | Dice, roll-up y drill-down | En 23 de los 30 municipios con más casos, los ambulatorios tocan su máximo en enero y los hospitalizados en febrero | o23 a o28 | p4_08, p4_09 |
+| 2D | Municipio × tipo de paciente | Dice, roll-up y drill-down | La Ciudad de México tiene el 31.9 % de los casos y solo 1.78 % de hospitalización | o11 a o16 | p4_04, p4_08 |
+| 2D | Tipo de paciente × tiempo | Drill-down y slice | Por mes, el pico de hospitalizados parece un mes tarde. Por semana coincide con el de ambulatorios | o17 a o22 | p4_05, p4_06, p4_09 |
+| 3D | Tipo de paciente × municipio × mes | Dice, roll-up y drill-down | En 23 de los 30 municipios con más casos, los ambulatorios tocan su máximo en enero y los hospitalizados en febrero | o23 a o28 | p4_07 |
 
 ## Cubo 0D: total
 

@@ -124,7 +124,7 @@ Las consultas van en `sql/olap/`, un archivo por nivel. Los resultados se export
 - [x] `sql/olap/2D_tipo_paciente_tiempo.sql`
 - [x] `sql/olap/3D_tipo_paciente_municipio_mes.sql`
 - [x] `sql/olap/hipotesis.sql`: contraste de las hipótesis con atributos del modelo de la P3 que no están en la lattice (sector, USMER, tipo de prueba, fecha de ingreso).
-- [x] Una gráfica por cubo en `graficas/`. (`scripts/graficar_p4.py`, 10 gráficas.)
+- [x] Una gráfica por cubo en `graficas/`. (`scripts/graficar_p4.py`, 9 figuras: el esquema de las cuatro operaciones y 8 de datos.)
 - [x] Poder explicar de viva voz un drill-down, un roll-up, un slice y un dice. (Un ejemplo de cada uno, con sus cifras, en `evidencias/olap/hallazgos.md`.)
 
 ### Paso 8. Dashboard en Metabase (15%)
