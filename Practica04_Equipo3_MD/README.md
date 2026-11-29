@@ -3,7 +3,7 @@
 
 Esta carpeta guarda el trabajo de la Práctica 4. La repartición entre las dos personas está en [reparticion.md](reparticion.md). La guía para instalar y conectar Metabase está en [guias/guia_metabase.md](guias/guia_metabase.md). El reporte no se sube al repositorio. Solo se pone en Drive, igual que en la P2 y la P3.
 
-Versión del 28 de noviembre de 2026.
+Versión del 29 de noviembre de 2026. **La práctica está terminada.** El reporte está en Drive con fecha de entrega del 30 de noviembre de 2026, y los anexos para el profesor están reunidos en `entregables_profesor/` (sección 7).
 
 > **Actualización del 29 de noviembre de 2026 (Santiago):** la carpeta ya trae también la parte de Persona 2: la exploración OLAP de un cubo por nivel (`sql/olap/` y `evidencias/olap/`, con los hallazgos e hipótesis en `evidencias/olap/hallazgos.md`), el dashboard de Metabase (`scripts/metabase_dashboard.py`, `sql/metabase/` y las capturas en `evidencias/metabase/`) y la interpretación con LLM (`llm/`). Cómo correrlo está en la sección 8.
 
@@ -158,7 +158,7 @@ Practica04_Equipo3_MD/
 │   └── metabase/                 (P2) capturas del dashboard con fecha y su README
 ├── llm/                          (P2) prompts/, respuestas/, evaluacion.md y README
 ├── graficas/                     (no se sube)
-├── entregables_profesor/         (no se sube)
+├── entregables_profesor/         (no se sube) copia de los anexos para el profesor, con su propio README
 └── temp/                         (no se sube) enunciado y borradores del reporte
 ```
 

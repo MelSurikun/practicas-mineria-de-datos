@@ -41,22 +41,3 @@ Nivel 3 (3D): C(3,3) = 1 cubo
     cubo_3d_tipo_paciente_municipio_dia                  tema x espacio x tiempo                  sql/cubos/n3/cubo_3d_tipo_paciente_municipio_dia.sql
 
 Comprobación: 8 cubos generados = 2^3. Cada nivel tiene C(3,k) cubos. OK
-
-Cuboides contando los niveles de jerarquía: (1 + 1) x (3 + 1) x (4 + 1) = 40
-    0D: 1
-    1D: 8
-    2D: 19
-    3D: 12
-
-Vistas creadas en olap: 8 (archivo sql\cubos\crear_vistas_n3.sql)
-
-Filas, suma de casos y tiempo de cada cubo:
-    cubo_0d_total                                                 1 filas    1,666.7 ms
-    cubo_1d_dia                                                 351 filas    1,825.8 ms
-    cubo_1d_municipio                                         2,368 filas    2,381.0 ms
-    cubo_1d_tipo_paciente                                         2 filas    1,821.9 ms
-    cubo_2d_municipio_dia                                   119,267 filas    5,474.4 ms
-    cubo_2d_tipo_paciente_dia                                   538 filas    3,151.7 ms
-    cubo_2d_tipo_paciente_municipio                           4,380 filas    3,053.3 ms
-    cubo_3d_tipo_paciente_municipio_dia                     148,163 filas    8,726.5 ms
-Comprobación: todos los cubos suman 2,099,997 casos. OK

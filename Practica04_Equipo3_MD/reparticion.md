@@ -55,8 +55,8 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 - [x] `sql/00_verificar_modelo.sql`: conteo de hechos (2,099,997), cero llaves huérfanas y filas de cada dimensión. Se pueden reutilizar las consultas de [08_validacion.sql](../Practica03_Equipo3_MD/sql/08_validacion.sql).
 - [x] `sql/01_vista_olap.sql`: crear el esquema `olap` y la vista `olap.v_hechos`. Une `dw.fact_casos_covid` con `dim_tiempo` (rol de fecha de síntomas), `dim_ubicacion`, `dim_atencion`, `dim_edad`, `dim_diagnostico` y `dim_calidad`. Expone los atributos de las jerarquías, las medidas y las medidas derivadas `negativos` y `defunciones_confirmados`.
 - [x] `correr_p4.sql`: corre los dos scripts anteriores en orden y se detiene en el primer error.
-- [ ] Captura de la verificación. (La salida en texto ya está en `evidencias/verificacion/correr_p4.txt`. Falta la captura de pantalla para el reporte.)
-- [ ] **Avisar a Persona 2 en cuanto `olap.v_hechos` exista.** Es lo que la desbloquea.
+- [x] Captura de la verificación. (La salida en texto va en el Anexo C del reporte y la captura del esquema `olap` es la Figura 1.)
+- [x] **Avisar a Persona 2 en cuanto `olap.v_hechos` exista.** Es lo que la desbloquea.
 
 ### Paso 2. Calcular el total de cubos
 - [x] Tabla con 2ⁿ y los cubos por nivel, C(n, k), para n = 3 y n = 5.
@@ -88,14 +88,14 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 - [x] Resultados en `evidencias/costo/`.
 
 ### Redacción de Persona 1
-- [ ] Portada: nombre de la práctica, autores, grupo 5AV1, fecha, profesor y nombre del proyecto.
+- [x] Portada: nombre de la práctica, autores, grupo 5AV1, fecha, profesor y nombre del proyecto.
 - [x] Introducción: problema de análisis, datos de COVID de la P2, modelo heredado de la P3 y para qué sirve la lattice. (Borrador en `temp/reporte/01_introduccion.md`.)
-- [x] Descripción del modelo base: dimensiones, jerarquías, tabla de hechos, medidas y la vista `olap.v_hechos`. (Borrador en `temp/reporte/02_modelo_base.md`, falta pegarlo en Drive.)
+- [x] Descripción del modelo base: dimensiones, jerarquías, tabla de hechos, medidas y la vista `olap.v_hechos`. (Ya está en el reporte.)
 - [x] Script recursivo: el algoritmo en prosa, el código, la salida y los cubos por nivel. (Borrador en `temp/reporte/03_script_recursivo.md`.)
 - [x] Diagrama de la lattice con su conteo. (Borrador en `temp/reporte/04_diagrama_lattice.md`.)
 - [x] Costo de generar todos los cubos. (Borrador en `temp/reporte/05_costo.md`.)
-- [ ] Anexos: scripts completos, SQL de los cubos y evidencias de ejecución. (Lista de archivos en `temp/reporte/11_anexos.md`, falta pegarlos.)
-- [ ] Integración del documento en Drive.
+- [x] Anexos: scripts completos, SQL de los cubos y evidencias de ejecución. (Anexos A a G del reporte.)
+- [x] Integración del documento en Drive.
 
 ---
 
@@ -150,11 +150,11 @@ Para cada cubo explorado:
 - [x] `llm/evaluacion.md`: tabla con lo que el modelo inventó y las hipótesis que sí tienen valor.
 
 ### Redacción de Persona 2
-- [ ] Exploración OLAP: cada cubo con su SQL, medidas, gráfica e interpretación, y la explicación de las cuatro operaciones.
-- [ ] Dashboard en Metabase: capturas, filtros y propósito de cada componente.
-- [ ] Reporte general de hallazgos, hipótesis y limitaciones.
-- [ ] Interpretación con LLM.
-- [ ] Conclusiones, con aportes de Persona 1 en las preguntas sobre materialización y costo.
+- [x] Exploración OLAP: cada cubo con su SQL, medidas, gráfica e interpretación, y la explicación de las cuatro operaciones.
+- [x] Dashboard en Metabase: capturas, filtros y propósito de cada componente.
+- [x] Reporte general de hallazgos, hipótesis y limitaciones.
+- [x] Interpretación con LLM.
+- [x] Conclusiones, con aportes de Persona 1 en las preguntas sobre materialización y costo.
 
 ---
 
@@ -178,14 +178,14 @@ El orden es el del enunciado.
 | Anexos e integración | Persona 1 |
 
 ### Preguntas guía de las conclusiones
-- [ ] ¿Qué ventaja ofreció la lattice frente a consultar cubos aislados?
-- [ ] ¿Qué nivel dio los hallazgos más útiles: 1D, 2D o 3D? ¿Por qué?
-- [ ] ¿Qué jerarquía fue más informativa: tiempo, espacio o tema?
-- [ ] ¿Qué patrones se observaron por mes y por municipio? (El enunciado dice PM10. Para nosotros son casos de COVID.)
-- [ ] ¿Qué gráficas del dashboard servirían para monitoreo o toma de decisiones?
-- [ ] ¿Qué cubos no conviene materializar y por qué? (Persona 1)
-- [ ] ¿Cómo usaríamos el cubo para construir IA?
-- [ ] ¿Sirve para predicción?
+- [x] ¿Qué ventaja ofreció la lattice frente a consultar cubos aislados?
+- [x] ¿Qué nivel dio los hallazgos más útiles: 1D, 2D o 3D? ¿Por qué?
+- [x] ¿Qué jerarquía fue más informativa: tiempo, espacio o tema?
+- [x] ¿Qué patrones se observaron por mes y por municipio? (El enunciado dice PM10. Para nosotros son casos de COVID.)
+- [x] ¿Qué gráficas del dashboard servirían para monitoreo o toma de decisiones?
+- [x] ¿Qué cubos no conviene materializar y por qué? (Persona 1)
+- [x] ¿Cómo usaríamos el cubo para construir IA?
+- [x] ¿Sirve para predicción?
 
 ---
 
@@ -221,7 +221,7 @@ FASE 4  ────────────────────────
 - [ ] Abrir los SQL de los cubos seleccionados. (Persona 1)
 - [x] Mostrar el dashboard funcionando o, si falla, capturas recientes con fecha. (Persona 2)
 - [ ] Explicar de viva voz un drill-down, un roll-up, un slice y un dice. (Las dos)
-- [ ] Tener a la mano la ruta del repositorio y de las evidencias.
+- [x] Tener a la mano la ruta del repositorio y de las evidencias. (Anexo G del reporte y `entregables_profesor/`.)
 
 ---
 
@@ -235,5 +235,5 @@ FASE 4  ────────────────────────
 | Exploración OLAP de al menos un cubo por nivel | 20% | Persona 2 | [x] |
 | Interpretación, hipótesis y reporte de hallazgos | 15% | Persona 2 | [x] |
 | Dashboard en Metabase con medidas | 15% | Persona 2 | [x] |
-| Redacción, evidencias, orden y anexos | 5% | Las dos | [ ] |
+| Redacción, evidencias, orden y anexos | 5% | Las dos | [x] |
 | **Total** | **100%** | | |
