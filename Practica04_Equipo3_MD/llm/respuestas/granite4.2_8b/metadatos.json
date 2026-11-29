@@ -1,0 +1,36 @@
+{
+ "modelo": "granite4.2:8b",
+ "ollama": "0.40.13",
+ "opciones": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 16384,
+  "num_predict": 3000
+ },
+ "parametros": "8.8B",
+ "cuantizacion": "Q4_K_M",
+ "licencia": "",
+ "corridas": [
+  {
+   "prompt": "01_tipo_paciente_por_semana",
+   "tokens_prompt": 1426,
+   "tokens_respuesta": 3000,
+   "fin": "length",
+   "segundos": 226.1
+  },
+  {
+   "prompt": "02_entidad_por_tipo_paciente",
+   "tokens_prompt": 1477,
+   "tokens_respuesta": 2679,
+   "fin": "stop",
+   "segundos": 229.3
+  },
+  {
+   "prompt": "03_tipo_paciente_por_edad",
+   "tokens_prompt": 1009,
+   "tokens_respuesta": 2387,
+   "fin": "stop",
+   "segundos": 209.8
+  }
+ ]
+}

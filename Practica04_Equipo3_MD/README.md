@@ -5,6 +5,8 @@ Esta carpeta guarda el trabajo de la Práctica 4. La repartición entre las dos 
 
 Versión del 28 de noviembre de 2026.
 
+> **Actualización del 29 de noviembre de 2026 (Santiago):** la carpeta ya trae también la parte de Persona 2: la exploración OLAP de un cubo por nivel (`sql/olap/` y `evidencias/olap/`, con los hallazgos e hipótesis en `evidencias/olap/hallazgos.md`), el dashboard de Metabase (`scripts/metabase_dashboard.py`, `sql/metabase/` y las capturas en `evidencias/metabase/`) y la interpretación con LLM (`llm/`). Cómo correrlo está en la sección 8.
+
 ## 1. De qué se trata
 
 En la P3 construimos un modelo estrella con los casos de COVID. En la P4 usamos ese modelo como base de un cubo de datos. Un cubo permite ver una misma medida (por ejemplo, el número de casos) desde varias dimensiones a la vez: el tiempo, el lugar y el tipo de paciente.
@@ -113,7 +115,7 @@ Esta sección explica qué tenemos que poder contestar, tanto en el reporte como
 
 ## 7. Estructura de la carpeta
 
-La parte de Persona 1 ya está hecha. Lo marcado como *(Persona 2)* falta.
+Las dos partes están hechas. Lo de Persona 2 va marcado con *(P2)*.
 
 ```
 Practica04_Equipo3_MD/
@@ -129,19 +131,31 @@ Practica04_Equipo3_MD/
 │   │   ├── n3/                   SQL de cada cubo de n = 3 (día y mes), generado por lattice.py
 │   │   ├── n5/                   SQL de los 32 cubos de n = 5
 │   │   └── crear_vistas_*.sql    las vistas olap.cubo_* que lee Metabase
-│   └── olap/                     exploración por nivel, en bloques -- @consulta  (Persona 2)
+│   ├── olap/                     (P2) exploración por nivel, en bloques -- @consulta
+│   │   ├── 0D_total.sql                        agregación total
+│   │   ├── 1D_tipo_paciente_y_mes.sql          slice en HOSPITALIZADO y roll-up mes → trimestre → año
+│   │   ├── 2D_municipio_tipo_paciente.sql      dice, roll-up municipio → entidad → país y drill-down
+│   │   ├── 2D_tipo_paciente_tiempo.sql         drill-down año → mes → semana → día y slice
+│   │   ├── 3D_tipo_paciente_municipio_mes.sql  dice, roll-up y drill-down en espacio y tiempo
+│   │   └── hipotesis.sql                       contraste de hipótesis con atributos del modelo de la P3
+│   └── metabase/                 (P2) las dos preguntas SQL del dashboard (letalidad y G3)
 ├── scripts/
 │   ├── lattice.py                función recursiva que genera la lattice
 │   ├── diagrama_lattice.py       dibuja diagramas/lattice.png y lattice_n5.png
-│   └── costo_lattice.py          mide el costo de materializar todos los cubos
+│   ├── costo_lattice.py          mide el costo de materializar todos los cubos
+│   ├── exportar_consultas.py     (P2) cada bloque -- @consulta a un CSV en evidencias/<carpeta>/
+│   ├── graficar_p4.py            (P2) una gráfica por cubo explorado, en graficas/
+│   ├── metabase_dashboard.py     (P2) arma el dashboard «P4 Lattice COVID» con la API de Metabase
+│   └── llm_cubos.py              (P2) prompts de tres cubos y su corrida en LLM locales con Ollama
 ├── diagramas/                    lattice.png (n = 3) y lattice_n5.png (n = 5)
 ├── evidencias/
 │   ├── verificacion/             salida de correr_p4.sql
 │   ├── lattice/                  salida de lattice.py, filas por cubo y los 40 cuboides
 │   ├── costo/                    costo por cubo, GROUP BY CUBE y resumen.md
 │   ├── bitacora_errores_p4.md
-│   └── olap/, metabase/, llm/    (Persona 2)
-├── llm/                          prompts/, respuestas/ y evaluacion.md  (Persona 2)
+│   ├── olap/                     (P2) un CSV por consulta y hallazgos.md (interpretación de cada cubo)
+│   └── metabase/                 (P2) capturas del dashboard con fecha y su README
+├── llm/                          (P2) prompts/, respuestas/, evaluacion.md y README
 ├── graficas/                     (no se sube)
 ├── entregables_profesor/         (no se sube)
 └── temp/                         (no se sube) enunciado y borradores del reporte
@@ -149,7 +163,7 @@ Practica04_Equipo3_MD/
 
 Las vistas que existen en `olap` son `v_hechos` y doce cubos: los 8 de n = 3 con el tiempo a nivel día y los 4 que cambian al usar el mes (`cubo_1d_mes`, `cubo_2d_tipo_paciente_mes`, `cubo_2d_municipio_mes` y `cubo_3d_tipo_paciente_municipio_mes`). El esquema no tiene ninguna tabla.
 
-Para exportar los resultados de cada consulta a CSV se reutiliza [exportar_consultas.py](../Practica03_Equipo3_MD/scripts/exportar_consultas.py) de la P3.
+Para exportar los resultados de cada consulta a CSV se usa `scripts/exportar_consultas.py`, una copia del de la P3. El de la P3 escribe en las evidencias de la P3 (bitácora, error 3).
 
 ## 8. Cómo correrlo
 
@@ -172,6 +186,22 @@ python scripts/costo_lattice.py                                       # costo de
 Sin `--vistas` ni `--ejecutar`, `lattice.py` no se conecta a la base. Solo genera los SQL y la salida. Todas las opciones se ven con `python scripts/lattice.py -h`.
 
 Si `correr_p4.sql` sale bien, sus 18 comprobaciones del modelo y sus 7 de la vista dicen OK. La salida de referencia está en `evidencias/verificacion/correr_p4.txt`.
+
+### Parte de Persona 2
+
+Después de lo anterior (hacen falta las vistas `olap.cubo_*`), en la misma terminal. `graficar_p4.py` usa pandas y matplotlib, igual que `graficar_p3.py`. Los demás scripts solo usan la biblioteca estándar de Python.
+
+```powershell
+python scripts/exportar_consultas.py sql/olap olap     # las 36 consultas de exploración a evidencias/olap/ (menos de 1 minuto)
+python scripts/graficar_p4.py                          # 10 gráficas en graficas/
+$env:MB_USUARIO = "<correo de Metabase>"
+$env:MB_CONTRASENA = "<contraseña de Metabase>"
+python scripts/metabase_dashboard.py                   # dashboard en Metabase (guía, sección 7)
+python scripts/llm_cubos.py preparar                   # llm/prompts/ a partir de los CSV
+python scripts/llm_cubos.py ejecutar qwen3:8b          # opcional: necesita Ollama y el modelo descargado
+```
+
+Los resultados de referencia son los CSV de `evidencias/olap/`. Las consultas son deterministas, así que deben salir iguales. Metabase y el LLM necesitan sus propios programas encendidos: Metabase con su cuenta (guía de Metabase) y Ollama con `ollama serve`. Las respuestas del LLM que se evaluaron ya están en `llm/respuestas/`.
 
 Las contraseñas no van en el código. Se toman de `PGPASSWORD` o de `pgpass`, como en la P3.
 

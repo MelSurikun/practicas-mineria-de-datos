@@ -28,7 +28,7 @@ La práctica se divide en dos partes, en el orden del enunciado. La primera cons
 - [ ] La letalidad se calcula como `sum(defunciones * confirmados) / sum(confirmados)`, igual que en la P3.
 - [ ] Al hablar de «años» se recuerda que 2022 es enero a junio de 2022 y 2023 es casi solo enero de 2023.
 - [ ] Las contraseñas no van en el código. Se usa `PGPASSWORD` o `pgpass`.
-- [ ] Cada consulta exploratoria va en un bloque `-- @consulta <nombre>` para exportarla con `exportar_consultas.py` de la P3.
+- [ ] Cada consulta exploratoria va en un bloque `-- @consulta <nombre>` para exportarla con `scripts/exportar_consultas.py` (copia del de la P3, bitácora, error 3).
 - [ ] Cada error se anota en `evidencias/bitacora_errores_p4.md` con el formato de siempre: evidencia, causa probable, solución y verificación.
 - [ ] Cada captura lleva fecha y un pie que explique qué demuestra.
 - [ ] Nadie sube cambios al repositorio por su cuenta. Melanie corre todos los comandos de git.
@@ -102,8 +102,8 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 ## 4. Persona 2 · Exploración, dashboard e interpretación
 
 ### Mientras Persona 1 crea `olap.v_hechos`
-- [ ] Instalar Metabase y conectarlo a `covid20a23sedi` con la [guía](guias/guia_metabase.md).
-- [ ] Revisar `x24_rollup_tiempo`, `x25_rollup_espacio` y `x26` en [10_exploracion.sql](../Practica03_Equipo3_MD/sql/10_exploracion.sql). Ya resuelven parte del roll-up.
+- [x] Instalar Metabase y conectarlo a `covid20a23sedi` con la [guía](guias/guia_metabase.md). (Metabase 0.65.6 con Java 21, usuario `metabase_lector`.)
+- [x] Revisar `x24_rollup_tiempo`, `x25_rollup_espacio` y `x26` en [10_exploracion.sql](../Practica03_Equipo3_MD/sql/10_exploracion.sql). Ya resuelven parte del roll-up. (Se retomaron en `o09`, `o13` y `o16`, ahora sobre las vistas de la lattice.)
 
 ### Pasos 5 y 6. Exploración OLAP de un cubo por nivel (20%)
 
@@ -118,35 +118,36 @@ Las consultas van en `sql/olap/`, un archivo por nivel. Los resultados se export
 | 2D | Tipo de paciente × tiempo | Drill-down año → mes → día. Slice por tipo de paciente |
 | 3D | Tipo de paciente × municipio × mes | Dice en municipios y meses (por ejemplo, enero a marzo de 2022). Drill-down y roll-up en espacio y tiempo |
 
-- [ ] `sql/olap/0D_total.sql`
-- [ ] `sql/olap/1D_tipo_paciente_y_mes.sql`
-- [ ] `sql/olap/2D_municipio_tipo_paciente.sql`
-- [ ] `sql/olap/2D_tipo_paciente_tiempo.sql`
-- [ ] `sql/olap/3D_tipo_paciente_municipio_mes.sql`
-- [ ] Una gráfica por cubo en `graficas/`.
-- [ ] Poder explicar de viva voz un drill-down, un roll-up, un slice y un dice.
+- [x] `sql/olap/0D_total.sql`
+- [x] `sql/olap/1D_tipo_paciente_y_mes.sql`
+- [x] `sql/olap/2D_municipio_tipo_paciente.sql`
+- [x] `sql/olap/2D_tipo_paciente_tiempo.sql`
+- [x] `sql/olap/3D_tipo_paciente_municipio_mes.sql`
+- [x] `sql/olap/hipotesis.sql`: contraste de las hipótesis con atributos del modelo de la P3 que no están en la lattice (sector, USMER, tipo de prueba, fecha de ingreso).
+- [x] Una gráfica por cubo en `graficas/`. (`scripts/graficar_p4.py`, 10 gráficas.)
+- [x] Poder explicar de viva voz un drill-down, un roll-up, un slice y un dice. (Un ejemplo de cada uno, con sus cifras, en `evidencias/olap/hallazgos.md`.)
 
 ### Paso 8. Dashboard en Metabase (15%)
-- [ ] Gráfica 1: tendencia temporal (casos por semana epidemiológica o por mes).
-- [ ] Gráfica 2: casos por municipio.
-- [ ] Gráfica 3: tipo de paciente × tiempo, en barras agrupadas, línea o heatmap.
-- [ ] Gráfica 4: el cubo 3D (tipo de paciente × municipio × mes) como tabla dinámica o heatmap.
-- [ ] Filtros interactivos: rango de fechas, entidad, municipio y tipo de paciente.
-- [ ] Capturas con fecha en `evidencias/metabase/` y una explicación breve del propósito de cada gráfica.
+- [x] Gráfica 1: tendencia temporal (casos por semana epidemiológica o por mes).
+- [x] Gráfica 2: casos por municipio.
+- [x] Gráfica 3: tipo de paciente × tiempo, en barras agrupadas, línea o heatmap. (Línea, cada serie escalada a su máximo.)
+- [x] Gráfica 4: el cubo 3D (tipo de paciente × municipio × mes) como tabla dinámica o heatmap. (Tabla dinámica.)
+- [x] Filtros interactivos: rango de fechas, entidad, municipio y tipo de paciente. (Conectados a las ocho tarjetas. El de municipio depende del de entidad.)
+- [x] Capturas con fecha en `evidencias/metabase/` y una explicación breve del propósito de cada gráfica. (`evidencias/metabase/README.md`. El dashboard se reconstruye con `scripts/metabase_dashboard.py`.)
 
 ### Paso 10. Interpretación e hipótesis (15%)
 Para cada cubo explorado:
-- [ ] Por qué se eligió y qué patrón se esperaba (ver la sección 4 del README).
-- [ ] Hallazgo principal: tendencia, pico, concentración espacial, variabilidad o anomalía.
-- [ ] Al menos una hipótesis (estacionalidad, festivos, movilidad, acceso a hospitales o errores de captura).
-- [ ] Si se necesita validar con datos externos (calendario, movilidad, población del INEGI, DENUE).
-- [ ] Separar lo observado de la hipótesis.
+- [x] Por qué se eligió y qué patrón se esperaba (ver la sección 4 del README).
+- [x] Hallazgo principal: tendencia, pico, concentración espacial, variabilidad o anomalía.
+- [x] Al menos una hipótesis (estacionalidad, festivos, movilidad, acceso a hospitales o errores de captura).
+- [x] Si se necesita validar con datos externos (calendario, movilidad, población del INEGI, DENUE).
+- [x] Separar lo observado de la hipótesis. (Todo el paso 10 está en `evidencias/olap/hallazgos.md`.)
 
 ### Paso 11. Interpretación con LLM
-- [ ] Elegir de 2 a 3 cubos, los más interesantes, y exportarlos a CSV.
-- [ ] Diseñar los prompts y guardarlos en `llm/prompts/`. Usar ChatGPT o Gemini, y opcionalmente los LLM locales de la P3.
-- [ ] Guardar las respuestas completas en `llm/respuestas/`.
-- [ ] `llm/evaluacion.md`: tabla con lo que el modelo inventó y las hipótesis que sí tienen valor.
+- [x] Elegir de 2 a 3 cubos, los más interesantes, y exportarlos a CSV. (Tipo de paciente × semana, entidad × tipo de paciente y tipo de paciente × edad.)
+- [x] Diseñar los prompts y guardarlos en `llm/prompts/`. Usar ChatGPT o Gemini, y opcionalmente los LLM locales de la P3. (Se usaron los tres LLM locales de la P3, con temperatura 0, para que la corrida se pueda repetir. Los prompts se pueden pegar tal cual en ChatGPT o Gemini.)
+- [x] Guardar las respuestas completas en `llm/respuestas/`.
+- [x] `llm/evaluacion.md`: tabla con lo que el modelo inventó y las hipótesis que sí tienen valor.
 
 ### Redacción de Persona 2
 - [ ] Exploración OLAP: cada cubo con su SQL, medidas, gráfica e interpretación, y la explicación de las cuatro operaciones.
@@ -218,7 +219,7 @@ FASE 4  ────────────────────────
 
 - [ ] Ejecutar `lattice.py` o mostrar su salida guardada. (Persona 1)
 - [ ] Abrir los SQL de los cubos seleccionados. (Persona 1)
-- [ ] Mostrar el dashboard funcionando o, si falla, capturas recientes con fecha. (Persona 2)
+- [x] Mostrar el dashboard funcionando o, si falla, capturas recientes con fecha. (Persona 2)
 - [ ] Explicar de viva voz un drill-down, un roll-up, un slice y un dice. (Las dos)
 - [ ] Tener a la mano la ruta del repositorio y de las evidencias.
 
@@ -231,8 +232,8 @@ FASE 4  ────────────────────────
 | Reutilización correcta del modelo multidimensional de la P3 | 10% | Persona 1 | [x] |
 | Script recursivo para generar la lattice no materializada | 20% | Persona 1 | [x] |
 | Diagrama general de la lattice y conteo de cubos por nivel | 15% | Persona 1 | [x] |
-| Exploración OLAP de al menos un cubo por nivel | 20% | Persona 2 | [ ] |
-| Interpretación, hipótesis y reporte de hallazgos | 15% | Persona 2 | [ ] |
-| Dashboard en Metabase con medidas | 15% | Persona 2 | [ ] |
+| Exploración OLAP de al menos un cubo por nivel | 20% | Persona 2 | [x] |
+| Interpretación, hipótesis y reporte de hallazgos | 15% | Persona 2 | [x] |
+| Dashboard en Metabase con medidas | 15% | Persona 2 | [x] |
 | Redacción, evidencias, orden y anexos | 5% | Las dos | [ ] |
 | **Total** | **100%** | | |

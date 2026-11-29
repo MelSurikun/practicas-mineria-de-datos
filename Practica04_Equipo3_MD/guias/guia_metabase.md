@@ -4,6 +4,8 @@ Metabase es una herramienta web para hacer preguntas, gráficas y dashboards sob
 
 Hay dos formas de instalarlo. La opción A (JAR con Java) es la más directa en Windows. La opción B usa Docker, si ya lo tienen instalado.
 
+El dashboard de la práctica se probó con Metabase 0.65.6 (Open Source) y Java 21, con la opción A. Las capturas de `evidencias/metabase/` salen de esa versión.
+
 ## 1. Instalación
 
 ### Opción A. JAR con Java (recomendada en Windows)
@@ -109,6 +111,20 @@ La visualización se cambia con el botón **Visualization** abajo a la izquierda
 5. Agreguen una tarjeta de texto (ícono «T») sobre cada gráfica con una o dos frases sobre su propósito.
 6. Guarden.
 
+### Opción rápida: armarlo con el script
+
+`scripts/metabase_dashboard.py` crea las ocho preguntas, el dashboard, las tarjetas de texto y los cuatro filtros ya conectados, igual que en las secciones 5 a 7. Tarda unos segundos y no necesita instalar nada más que Python. Antes deben estar listos Metabase (secciones 1 y 2), la base conectada con el nombre «COVID P4» (sección 4) y las vistas de `olap` (README, sección 8). En PowerShell, parados en `Practica04_Equipo3_MD`:
+
+```powershell
+$env:MB_USUARIO = "el correo de su cuenta de Metabase"
+$env:MB_CONTRASENA = "la contraseña de esa cuenta"
+python scripts/metabase_dashboard.py
+```
+
+Al final imprime la dirección del dashboard, por ejemplo `http://localhost:3000/dashboard/2`. Si se vuelve a correr, manda a la papelera lo anterior de la colección «P4 Lattice COVID» y lo crea de nuevo. Las dos preguntas SQL que usa están en `sql/metabase/`.
+
+Si todavía no conectaron la base, el script la puede conectar. Basta con definir también `$env:PG_CONTRASENA` con la contraseña de `metabase_lector` (y `$env:PG_PUERTO` si PostgreSQL no usa el 5432).
+
 ## 8. Capturas para el reporte
 
 - Hagan una captura del dashboard completo sin filtros y otra con un filtro aplicado (por ejemplo, solo HOSPITALIZADO). Esa segunda captura sirve como evidencia de un slice.
@@ -129,3 +145,6 @@ La visualización se cambia con el botón **Visualization** abajo a la izquierda
 | No aparecen las vistas nuevas | Hagan **Sync database schema now** en Admin |
 | Los acentos se ven raros | La base está en UTF-8 y Metabase lo lee bien. Si pasa, revisen que el dato se vea bien en pgAdmin o DBeaver |
 | La tabla dinámica no aparece en Visualization | La pregunta es SQL o tiene un solo agrupamiento. Ármenla con clics y dos agrupamientos |
+| Al abrir el dashboard ya aparecen filtros puestos | Metabase recuerda los últimos filtros que usó cada persona. Quítenlos con la X de cada filtro antes de la captura «sin filtros» |
+| Una pregunta SQL con filtro de campo da `invalid reference to FROM-clause entry for table "v_hechos"` | La tabla tiene alias (`FROM olap.v_hechos h`). Metabase escribe la columna del filtro con el nombre completo de la tabla, así que la tabla va sin alias |
+| La gráfica de barras junta municipios en «Other» | No caben todos a esa altura. Agranden la tarjeta o bajen el límite de la pregunta |

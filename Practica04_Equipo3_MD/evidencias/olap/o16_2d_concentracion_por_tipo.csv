@@ -1,0 +1,7 @@
+tipo_paciente_desc,pct_de_casos,municipios_necesarios,municipios_con_casos,pct_de_municipios
+AMBULATORIO,0.50,26,2289,1.14
+AMBULATORIO,0.80,102,2289,4.46
+AMBULATORIO,0.95,409,2289,17.87
+HOSPITALIZADO,0.50,40,2091,1.91
+HOSPITALIZADO,0.80,199,2091,9.52
+HOSPITALIZADO,0.95,798,2091,38.16

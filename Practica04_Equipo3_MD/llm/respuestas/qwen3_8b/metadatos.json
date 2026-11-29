@@ -1,0 +1,36 @@
+{
+ "modelo": "qwen3:8b",
+ "ollama": "0.40.13",
+ "opciones": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 16384,
+  "num_predict": 3000
+ },
+ "parametros": "8.2B",
+ "cuantizacion": "Q4_K_M",
+ "licencia": "                                 Apache License",
+ "corridas": [
+  {
+   "prompt": "01_tipo_paciente_por_semana",
+   "tokens_prompt": 1809,
+   "tokens_respuesta": 1192,
+   "fin": "stop",
+   "segundos": 101.5
+  },
+  {
+   "prompt": "02_entidad_por_tipo_paciente",
+   "tokens_prompt": 1781,
+   "tokens_respuesta": 1055,
+   "fin": "stop",
+   "segundos": 74.2
+  },
+  {
+   "prompt": "03_tipo_paciente_por_edad",
+   "tokens_prompt": 1082,
+   "tokens_respuesta": 954,
+   "fin": "stop",
+   "segundos": 59.8
+  }
+ ]
+}
