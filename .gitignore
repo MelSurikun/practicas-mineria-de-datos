@@ -22,6 +22,14 @@ Practica04_Equipo3_MD/graficas
 # Provisional
 Practica04_Equipo3_MD/entregables_profesor/
 
+# De la PRACTICA05 (el reporte solo se pone en Drive)
+Practica05_Equipo3_MD/**/*.docx
+Practica05_Equipo3_MD/temp
+Practica05_Equipo3_MD/graficas
+Practica05_Equipo3_MD/datos/
+# Provisional
+Practica05_Equipo3_MD/entregables_profesor/
+
 # Archivos que puedan contener contraseñas o credenciales
 *.env
 *password*
