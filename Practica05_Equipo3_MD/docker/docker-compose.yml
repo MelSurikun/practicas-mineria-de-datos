@@ -1,0 +1,70 @@
+# Práctica 05, Equipo 3. Paso 0: clúster de Apache Spark 3.5 en Docker Compose.
+#
+# Un master y dos workers. Cada worker aporta 1 núcleo y 2 GB. El driver corre dentro de
+# spark-master cuando se usa `docker exec spark-master spark-submit ...`.
+#
+# La carpeta Practica05_Equipo3_MD se monta en /opt/p5 en los tres contenedores, así todos ven
+# los mismos scripts/, datos/ y evidencias/.
+#
+# PostgreSQL corre en Windows (fuera de Docker). Los contenedores lo alcanzan en
+# host.docker.internal:5432. La contraseña sale de docker/p5.env, que no se sube.
+#
+# Uso, parados en Practica05_Equipo3_MD:
+#   docker compose -f docker/docker-compose.yml build
+#   docker compose -f docker/docker-compose.yml up -d
+#   docker compose -f docker/docker-compose.yml down
+# Interfaz del master: http://localhost:8080   Interfaz del trabajo en curso: http://localhost:4040
+
+name: p5-spark
+
+x-spark-comun: &spark-comun
+  build:
+    context: .
+    dockerfile: Dockerfile
+  image: p5-spark:3.5
+  env_file:
+    - p5.env
+  volumes:
+    - ..:/opt/p5
+    - ./spark-defaults.conf:/opt/spark/conf/spark-defaults.conf:ro
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  working_dir: /opt/p5
+
+services:
+  spark-master:
+    <<: *spark-comun
+    container_name: spark-master
+    hostname: spark-master
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.master.Master",
+              "--host", "spark-master", "--port", "7077", "--webui-port", "8080"]
+    ports:
+      - "8080:8080"   # interfaz del master: workers vivos y aplicaciones
+      - "7077:7077"   # puerto del clúster
+      - "4040:4040"   # interfaz del driver mientras corre un spark-submit
+
+  spark-worker-1:
+    <<: *spark-comun
+    container_name: spark-worker-1
+    hostname: spark-worker-1
+    depends_on: [spark-master]
+    environment:
+      SPARK_WORKER_CORES: "1"
+      SPARK_WORKER_MEMORY: "2g"
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker",
+              "--webui-port", "8081", "spark://spark-master:7077"]
+    ports:
+      - "8081:8081"
+
+  spark-worker-2:
+    <<: *spark-comun
+    container_name: spark-worker-2
+    hostname: spark-worker-2
+    depends_on: [spark-master]
+    environment:
+      SPARK_WORKER_CORES: "1"
+      SPARK_WORKER_MEMORY: "2g"
+    command: ["/opt/spark/bin/spark-class", "org.apache.spark.deploy.worker.Worker",
+              "--webui-port", "8082", "spark://spark-master:7077"]
+    ports:
+      - "8082:8082"

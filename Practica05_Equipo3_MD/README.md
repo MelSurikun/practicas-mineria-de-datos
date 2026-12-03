@@ -165,7 +165,10 @@ Practica05_Equipo3_MD/
 ├── reparticion.md           quién hace qué, fases y checklist contra la rúbrica
 ├── correr_p5.sql            verifica el modelo de la P3 y la P4 y crea el esquema ml
 ├── docker/
-│   └── docker-compose.yml   clúster de Spark: 1 master y 2 workers
+│   ├── Dockerfile           imagen apache/spark 3.5.3 + driver JDBC de PostgreSQL + numpy y pandas
+│   ├── docker-compose.yml   clúster de Spark: 1 master y 2 workers
+│   ├── spark-defaults.conf  memoria y núcleos del driver y de los executors
+│   └── p5.env.ejemplo       variables de conexión (la copia p5.env con la contraseña no se sube)
 ├── guias/
 │   └── guia_spark_docker.md levantar el clúster y conectarlo a covid20a23sedi
 ├── sql/
@@ -173,7 +176,8 @@ Practica05_Equipo3_MD/
 │   ├── 01_vistas_ml.sql          esquema ml, vista ml.v_casos y vistas ml.ds_<cubo>
 │   └── metabase/                 preguntas SQL del dashboard
 ├── scripts/
-│   ├── comun.py                  SparkSession y lectura por JDBC
+│   ├── comun.py                  SparkSession, lectura y escritura por JDBC y cronómetro
+│   ├── prueba_conexion.py        Spark lee olap.v_hechos y compara con la P4
 │   ├── datasets.py               cubos de la lattice a parquet y partición entrenamiento/prueba
 │   ├── correlaciones.py          Pearson y Spearman en Spark, tiempos e interpretación semiautomática
 │   ├── preparacion.py            StringIndexer, OneHotEncoder, VectorAssembler y StandardScaler
@@ -200,17 +204,23 @@ Practica05_Equipo3_MD/
 
 ## 8. Cómo correrlo
 
-*Pendiente.* Se completa cuando existan los scripts. La idea es esta.
-
 Se necesita lo mismo que en la P4 (PostgreSQL 15 o posterior, la base `covid20a23sedi` con `dw` y `olap`, y psql) más Docker Desktop. Si `olap` no existe, primero se corre `correr_p4.sql` de la P4 (sección 8 de su [README](../Practica04_Equipo3_MD/README.md)).
 
-En Windows, con PowerShell, parados en `Practica05_Equipo3_MD`:
+**El clúster ya está listo para probarse.** Los detalles, la memoria de Docker y los problemas comunes están en [guias/guia_spark_docker.md](guias/guia_spark_docker.md). En Windows, con PowerShell, parados en `Practica05_Equipo3_MD`:
+
+```powershell
+Copy-Item docker\p5.env.ejemplo docker\p5.env                          # una sola vez, y escribir la contraseña
+docker compose -f docker/docker-compose.yml build                       # una sola vez (o al cambiar el Dockerfile)
+docker compose -f docker/docker-compose.yml up -d                       # Spark UI en localhost:8080
+docker exec spark-master spark-submit /opt/p5/scripts/prueba_conexion.py
+```
+
+*Pendiente.* Lo que sigue se completa cuando existan los scripts de las fases 2 a 4.
 
 ```powershell
 $env:PGCLIENTENCODING = "UTF8"
 $psql = "C:\Program Files\PostgreSQL\17\bin\psql.exe"
 & $psql -h localhost -U postgres -d covid20a23sedi -f correr_p5.sql    # verifica y crea el esquema ml
-docker compose -f docker/docker-compose.yml up -d                     # levanta el clúster (Spark UI en localhost:8080)
 docker exec spark-master spark-submit /opt/p5/scripts/datasets.py     # datasets y partición
 docker exec spark-master spark-submit /opt/p5/scripts/correlaciones.py
 docker exec spark-master spark-submit /opt/p5/scripts/entrenar.py
@@ -218,13 +228,12 @@ docker exec spark-master spark-submit /opt/p5/scripts/evaluar.py
 docker compose -f docker/docker-compose.yml down                      # apaga el clúster
 ```
 
-Las contraseñas no van en el código. Se toman de `PGPASSWORD`, de `pgpass` o de un `.env` que no se sube.
+Las contraseñas no van en el código. En el clúster salen de `docker/p5.env`. En Windows, psql las toma de `PGPASSWORD` o de `pgpass`.
 
 ## 9. Qué no se sube
 
 - El reporte y cualquier `.docx`. Van en Drive.
 - `temp/`, `graficas/` y `entregables_profesor/`. Ya están en el `.gitignore` de la raíz.
-- `datos/` (parquet y modelos entrenados). **Falta agregar** `Practica05_Equipo3_MD/datos/` al `.gitignore`.
-- Cualquier `.env` con contraseñas. Ya lo cubre el patrón `*.env`.
+- `datos/` (parquet y modelos entrenados). Ya está en el `.gitignore`.
+- `docker/p5.env` y cualquier otro `.env` con contraseñas. Los cubre el patrón `*.env`. El ejemplo `p5.env.ejemplo` sí se sube, sin contraseña.
 
-Todos los comandos de git y de GitHub los corre Melanie. Nadie más sube cambios.

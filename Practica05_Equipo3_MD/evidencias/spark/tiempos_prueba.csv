@@ -1,0 +1,5 @@
+fecha,prueba,executors,particiones,etapa,segundos
+2026-12-03 22:39:43,conexion,2,4,lectura_jdbc,80.034
+2026-12-03 22:39:43,conexion,2,4,agregacion,2.393
+2026-12-03 22:41:48,conexion,2,4,lectura_jdbc,60.096
+2026-12-03 22:41:48,conexion,2,4,agregacion,2.199

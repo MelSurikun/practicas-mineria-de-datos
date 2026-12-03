@@ -1,0 +1,17 @@
+Práctica 05, Equipo 3. Prueba de conexión Spark-PostgreSQL
+Fecha: 2026-12-03 22:41:47
+Spark 3.5.3 en spark://spark-master:7077
+Executors registrados: 2 (1 núcleo y 1536m cada uno)
+Origen: jdbc:postgresql://host.docker.internal:5432/covid20a23sedi , vista olap.v_hechos
+Particiones de la lectura: 4  (filas por partición: [524999, 524999, 524999, 525000])
+
+comprobación          esperado      obtenido  resultado
+casos                2,099,997     2,099,997  OK
+confirmados            882,022       882,022  OK
+letalidad_pct            1.126         1.126  OK
+
+Tiempos (segundos):
+  lectura_jdbc: 60.096
+  agregacion: 2.199
+
+Resultado: Spark lee PostgreSQL y coincide con la P4.

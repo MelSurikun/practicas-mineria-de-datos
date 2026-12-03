@@ -33,7 +33,7 @@ Persona 1 tiene menos peso en la rúbrica, pero carga la infraestructura de la q
 - [ ] Semilla 42 en todo lo aleatorio. Cada tiempo de Spark se reporta junto con el número de workers, de núcleos y de particiones con que se midió.
 - [ ] La letalidad se calcula como `sum(defunciones_confirmados) / sum(confirmados)`, igual que en la P4.
 - [ ] Al hablar de «años» se recuerda que 2022 es enero a junio de 2022 y 2023 es casi solo enero de 2023.
-- [ ] Las contraseñas no van en el código. Se usa `PGPASSWORD`, `pgpass` o un archivo `.env`, que ya ignora el `.gitignore`.
+- [ ] Las contraseñas no van en el código. En el clúster se usa `docker/p5.env` (copia de `p5.env.ejemplo`), que ya ignora el `.gitignore`. En Windows, `PGPASSWORD` o `pgpass`.
 - [ ] El encabezado de cada script y de cada SQL dice solo la práctica, el equipo y el paso: `Práctica 05, Equipo 3. Paso N: …`. **No se escribe «Persona 1» ni «Persona 2» en el código.**
 - [ ] Cada consulta exploratoria va en un bloque `-- @consulta <nombre>` para exportarla con una copia de `exportar_consultas.py` de la P4.
 - [ ] Cada error se anota en `evidencias/bitacora_errores_p5.md` con el formato de siempre: evidencia, causa probable, solución y verificación.
@@ -60,11 +60,11 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 ## 3. Persona 1 · Datos, Spark y correlaciones
 
 ### Paso 0. Clúster de Spark en Docker
-- [ ] `docker/docker-compose.yml` con la imagen oficial `apache/spark` 3.5 (Java 17 y Python 3): un `spark-master` y dos `spark-worker`. Los scripts del repositorio se montan como volumen para correrlos con `spark-submit` dentro del contenedor.
-- [ ] El driver JDBC de PostgreSQL disponible en el clúster (`org.postgresql:postgresql`, con `--packages` o copiado a `jars/`).
-- [ ] `guias/guia_spark_docker.md`, con el mismo estilo de [guia_metabase.md](../Practica04_Equipo3_MD/guias/guia_metabase.md): instalar y levantar el clúster, cuánta memoria darle a Docker Desktop, abrir PostgreSQL a la red de Docker (`listen_addresses` y una línea en `pg_hba.conf`), conectarse a `host.docker.internal` y apagar todo al terminar.
-- [ ] `scripts/comun.py`: crea la `SparkSession` y lee de PostgreSQL por JDBC en paralelo (`partitionColumn`, `lowerBound`, `upperBound` y `numPartitions`). La contraseña sale de una variable de entorno.
-- [ ] Prueba de conexión Spark-PostgreSQL: contar `olap.v_hechos` desde Spark y que dé 2,099,997.
+- [x] `docker/docker-compose.yml` con la imagen oficial `apache/spark` 3.5 (Java 17 y Python 3): un `spark-master` y dos `spark-worker`. Los scripts del repositorio se montan como volumen para correrlos con `spark-submit` dentro del contenedor.
+- [x] El driver JDBC de PostgreSQL disponible en el clúster. Se agrega en `docker/Dockerfile`, junto con numpy y pandas, que `pyspark.ml` necesita.
+- [x] `guias/guia_spark_docker.md`, con el mismo estilo de [guia_metabase.md](../Practica04_Equipo3_MD/guias/guia_metabase.md): instalar y levantar el clúster, cuánta memoria darle a Docker Desktop, abrir PostgreSQL a la red de Docker (`listen_addresses` y una línea en `pg_hba.conf`), conectarse a `host.docker.internal` y apagar todo al terminar.
+- [x] `scripts/comun.py`: crea la `SparkSession` y lee de PostgreSQL por JDBC en paralelo (`partitionColumn`, `lowerBound`, `upperBound` y `numPartitions`). La contraseña sale de `docker/p5.env`, que no se sube.
+- [ ] Prueba de conexión Spark-PostgreSQL: `scripts/prueba_conexion.py` cuenta `olap.v_hechos` desde Spark y debe dar 2,099,997. *El script ya existe. Falta correrlo.*
 - [ ] Capturas con fecha de la Spark UI (`localhost:8080` con los dos workers vivos y `localhost:4040` con el trabajo de la prueba).
 - [ ] **Avisar a Persona 2 en cuanto el clúster funcione.** Es lo que la desbloquea.
 
