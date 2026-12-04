@@ -65,15 +65,15 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 - [x] `guias/guia_spark_docker.md`, con el mismo estilo de [guia_metabase.md](../Practica04_Equipo3_MD/guias/guia_metabase.md): instalar y levantar el clúster, cuánta memoria darle a Docker Desktop, abrir PostgreSQL a la red de Docker (`listen_addresses` y una línea en `pg_hba.conf`), conectarse a `host.docker.internal` y apagar todo al terminar.
 - [x] `scripts/comun.py`: crea la `SparkSession` y lee de PostgreSQL por JDBC en paralelo (`partitionColumn`, `lowerBound`, `upperBound` y `numPartitions`). La contraseña sale de `docker/p5.env`, que no se sube.
 - [x] Prueba de conexión Spark-PostgreSQL: `scripts/prueba_conexion.py` cuenta `olap.v_hechos` desde Spark y debe dar 2,099,997. Corrido el 3 de diciembre de 2026: las tres comprobaciones en OK con 2 executors (`evidencias/spark/prueba_conexion.txt`).
-- [ ] Capturas con fecha de la Spark UI (`localhost:8080` con los dos workers vivos y `localhost:4040` con el trabajo de la prueba).
-- [ ] **Avisar a Persona 2 en cuanto el clúster funcione.** Es lo que la desbloquea.
+- [x] Capturas con fecha de la Spark UI (`localhost:8080` con los dos workers vivos y `localhost:4040` con el trabajo de la prueba).
+- [x] **Avisar a Persona 2 en cuanto el clúster funcione.** Es lo que la desbloquea. *Avisado el 3 de diciembre de 2026: el clúster funciona (prueba de conexión en OK con 2 workers). Los avisos técnicos están al inicio de la sección 4.*
 
 ### Paso 1. Caso de estudio y selección de cubos (10%)
 - [x] `sql/00_verificar_p4.sql`: el modelo `dw` y la vista `olap.v_hechos` existen y dan los conteos de la P4. Reutiliza [00_verificar_modelo.sql](../Practica04_Equipo3_MD/sql/00_verificar_modelo.sql) con `\ir`, sin copiarlo.
 - [x] `sql/01_vistas_ml.sql`: crear el esquema `ml` y la vista `ml.v_casos`. Une `olap.v_hechos` con `dw.dim_comorbilidad` (las 10 banderas) y `dw.dim_paciente` (sexo), y deja solo los casos confirmados. `olap.v_hechos` no trae esas columnas, así que la vista vuelve a `dw.fact_casos_covid` por `id_registro`. También crea `ml.v_entrenamiento`, `ml.v_prueba` y las vistas de los tres cubos.
 - [x] `correr_p5.sql`: corre los dos scripts anteriores en orden, se detiene en el primer error y hace 12 comprobaciones. Salida en `evidencias/verificacion/correr_p5.txt` (todas en OK el 3 de diciembre de 2026).
-- [ ] Justificación del caso de estudio, como en la P1: el problema, por qué los dos objetivos, por qué solo confirmados (conclusión de la P4) y para quién serviría el modelo.
-- [ ] Tabla de variables: cuáles entran, de qué dimensión salen, su tipo y las que se excluyen por ser consecuencia del desenlace.
+- [x] Justificación del caso de estudio, como en la P1: el problema, por qué los dos objetivos, por qué solo confirmados (conclusión de la P4) y para quién serviría el modelo. *En `temp/Reporte_Practica05_Equipo3.docx`.*
+- [x] Tabla de variables: cuáles entran, de qué dimensión salen, su tipo y las que se excluyen por ser consecuencia del desenlace. *En `temp/Reporte_Practica05_Equipo3.docx`.*
 - [x] Datasets analíticos a partir de cubos de la lattice (README, sección 5). Cada uno como vista `ml.ds_<cubo>`. `scripts/datasets.py` los arma otra vez en Spark, los compara con las vistas y los guarda en `datos/` en parquet, también en formato largo con `etiqueta` y `peso`. Corrido el 3 de diciembre de 2026: 0 diferencias entre Spark y SQL (`evidencias/datasets/datasets.txt`).
 - [x] La partición entrenamiento/prueba compartida, por hash de `id_registro` con semilla 42, guardada en `datos/particion/`. Conteo de casos y de positivos de cada objetivo en cada parte (`evidencias/datasets/particion.csv` y `conteos.csv`).
 - [x] Resultados y conteos en `evidencias/datasets/`. Las consultas de `sql/02_consultas_ml.sql` se exportan con `scripts/exportar_consultas.py`. Los demás archivos salen de `datasets.py`.
@@ -91,15 +91,16 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 ### Arquitectura del sistema de Data Mining
 - [ ] `diagramas/arquitectura.png` con todo el ecosistema usado hasta ahora: los CSV de la Secretaría de Salud, PostgreSQL con sus esquemas (`public`, `dw`, `olap` y `ml`), DBeaver, los scripts de Python, el clúster de Spark en Docker con MLlib, Metabase, Ollama, Drive y GitHub.
 - [ ] Una flecha por flujo de datos, con lo que viaja por ella (JDBC, parquet, API de Metabase, prompt).
+- [x] Guion del diagrama con las cajas, las 16 flechas y el pie de figura: [diagramas/arquitectura_guion.md](diagramas/arquitectura_guion.md). *Falta dibujarlo en draw.io y exportar el `.drawio` y el `.png`.*
 
 ### Redacción de Persona 1
-- [ ] Portada: nombre de la práctica, autores, grupo 5AV1, fecha, profesor y nombre del proyecto.
-- [ ] Introducción: objetivo de la práctica, relación con las Prácticas 1 a 4, problema de minería de datos del proyecto semestral y justificación del uso de Machine Learning.
-- [ ] Descripción del conjunto de datos: la vista `ml.v_casos`, los datasets de cada cubo y la partición.
-- [ ] Exploración estadística y análisis de correlación, con la tabla de tiempos de Spark.
-- [ ] Arquitectura del sistema de Data Mining.
-- [ ] Anexos: scripts completos, SQL, salidas de Spark y evidencias de ejecución.
-- [ ] Integración del documento en Drive.
+- [x] Portada: nombre de la práctica, autores, grupo 5AV1, fecha, profesor y nombre del proyecto. *En `temp/Reporte_Practica05_Equipo3.docx`.*
+- [x] Introducción: objetivo de la práctica, relación con las Prácticas 1 a 4, problema de minería de datos del proyecto semestral y justificación del uso de Machine Learning. *En `temp/Reporte_Practica05_Equipo3.docx`.*
+- [x] Descripción del conjunto de datos: la vista `ml.v_casos`, los datasets de cada cubo y la partición. *En `temp/Reporte_Practica05_Equipo3.docx`.*
+- [x] Exploración estadística y análisis de correlación, con la tabla de tiempos de Spark. *En `temp/Reporte_Practica05_Equipo3.docx`.*
+- [x] Arquitectura del sistema de Data Mining. *En `temp/Reporte_Practica05_Equipo3.docx`.*
+- [x] Anexos: scripts completos, SQL, salidas de Spark y evidencias de ejecución. *En `temp/Reporte_Practica05_Equipo3.docx`.*
+- [ ] Integración del documento en Drive. *Las secciones de Persona 1 ya están en el Word. En amarillo quedan los lugares de las secciones de Persona 2.*
 
 ---
 
@@ -109,7 +110,7 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 
 Antes de empezar, Persona 2 lee estos avisos. Salen de los pasos 1 a 3 y cambian decisiones del modelo.
 
-- **El clúster funciona.** Cada quien crea su propio `docker/p5.env` con su contraseña (copia de `p5.env.ejemplo`). La contraseña no se pasa por el repositorio. Guía: [guias/guia_spark_docker.md](guias/guia_spark_docker.md).
+- **El clúster funciona** (prueba de conexión en OK el 3 de diciembre de 2026, con 2 workers). Para instalar y prenderlo: [guias/guia_instalacion.md](guias/guia_instalacion.md). Cada quien crea su propio `docker/p5.env` con su contraseña (copia de `p5.env.ejemplo`). La contraseña no se pasa por el repositorio.
 - **Los datasets están en `datos/`**, en parquet: `particion/`, `d4_caso/` (entrenamiento a nivel caso), `prueba/` (el mismo conjunto para todos los modelos) y los cubos `d1_edad_sexo`, `d2_edad_sexo_comorb` y `d3_edad_sexo_comorb_entidad_mes`. Cada cubo trae `celdas/` y `largo/<objetivo>/` con `etiqueta` y `peso`, listo para `weightCol`. Detalle en [evidencias/datasets/README.md](evidencias/datasets/README.md). Como `datos/` no se sube, se regenera con `datasets.py`.
 - **D3 está muy disperso.** El 77 % de sus 39,212 celdas tiene menos de 5 casos (`evidencias/datasets/celdas_por_dataset.csv`). Puede generalizar peor que D2.
 - **La tabla `ml.resultados_correlacion` ya existe**, con 918 filas (153 pares × 2 métodos × 3 poblaciones). Es la tarjeta de resultados de correlación del dashboard.

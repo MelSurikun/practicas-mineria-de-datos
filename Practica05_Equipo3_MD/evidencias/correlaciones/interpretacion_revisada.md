@@ -56,9 +56,9 @@ El número de comorbilidades se asocia fuertemente con la hipertensión (r = 0.7
 
 Para el modelo, esto quiere decir que el número de comorbilidades y las banderas cuentan casi lo mismo. Si entran juntas a una regresión logística, el modelo reparte el efecto entre ellas y sus coeficientes se vuelven difíciles de leer. Se recomienda a Persona 2 usar uno de los dos enfoques, o los dos en modelos separados.
 
-## 8. Un hallazgo sobre la defunción y la hospitalización
+## 8. La defunción y la hospitalización
 
-Se observó que ningún confirmado ambulatorio falleció. La letalidad de los confirmados no hospitalizados es de 0.0 %, en las tres poblaciones (`exploracion_banderas.csv`). Todas las 9,819 defunciones de confirmados completos son de personas hospitalizadas.
+Se observó que ningún confirmado ambulatorio falleció. La letalidad de los confirmados no hospitalizados es de 0.0 %, en las tres poblaciones (`exploracion_banderas.csv`). Todas las 9,819 defunciones de confirmados completos son de personas hospitalizadas. Esto confirma lo que ya había encontrado la P4 en la rebanada de hospitalizados: entre los ambulatorios no hay ninguna defunción de un caso confirmado.
 
 Una posible explicación es la forma en que se registran los datos. Una persona que fallece suele haber pasado por un hospital, o se reclasifica como hospitalizada al registrar la defunción. Esto no se puede comprobar con estos datos.
 
@@ -69,8 +69,6 @@ Para el modelo tiene una consecuencia directa. El tipo de paciente predice la de
 Ninguna de estas asociaciones prueba una causa. Hay tres razones concretas en estos datos. La edad se asocia a la vez con las comorbilidades y con la defunción (sección 4). Las variables de la atención se asocian con la defunción porque son consecuencia de la gravedad, no su origen (sección 8). Y la forma de registrar los casos cambia entre entidades (sección 6). En el reporte se escribe «se asocia con», nunca «provoca» ni «aumenta el riesgo de».
 
 ## 10. Tiempos en el clúster
-
-*Sección agregada después de la revisión. Falta que Melanie la revise.*
 
 El experimento (`scripts/medir_tiempos.ps1`) midió la población nacional con 2 workers y con 1 worker, con 2, 4 y 8 particiones de lectura, tres veces cada combinación. Antes de cada bloque hubo una corrida de calentamiento que no se cuenta. Cada worker tiene 1 núcleo y 1.5 GB para su executor. Todo corre en la misma computadora (4 núcleos lógicos y 12 GB de RAM), junto con PostgreSQL.
 

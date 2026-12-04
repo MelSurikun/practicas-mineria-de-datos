@@ -6,6 +6,8 @@ El clúster corre en Docker. Así no hay que instalar Java ni PySpark en Windows
 
 Todos los comandos se corren en PowerShell, parados en la carpeta `Practica05_Equipo3_MD`.
 
+Si es la primera vez, empiecen por [guia_instalacion.md](guia_instalacion.md): qué tener instalado, qué debe tener la base y el orden completo de la práctica. Esta guía es la referencia del clúster.
+
 ## 1. Qué se levanta
 
 | Contenedor | Qué hace | Interfaz |
@@ -87,7 +89,7 @@ Si la prueba falla por la conexión, vean la sección 6.
 Cada captura va en `evidencias/spark/` con la fecha en el nombre (por ejemplo `2026-12-03_spark_master.png`) y una línea en `evidencias/spark/README.md` que diga qué demuestra.
 
 1. **`localhost:8080`** con los dos workers en `ALIVE`. Después de correr la prueba, la misma página muestra la aplicación «P5 prueba de conexion» en `Completed Applications`.
-2. **`localhost:4040`** mientras corre la prueba. Esta interfaz solo existe mientras el `spark-submit` está vivo. Para tener tiempo de capturarla, abran la página antes de lanzar el comando y recarguen en cuanto empiece. Las pestañas útiles son **Jobs** (el trabajo de lectura con sus 4 tareas) y **Executors** (los dos workers con sus tareas).
+2. **`localhost:4040`** mientras corre la prueba. Esta interfaz solo existe mientras el `spark-submit` está vivo. Para tener tiempo de capturarla, corran la prueba con `--esperar 120`: al terminar deja la interfaz abierta dos minutos más (bitácora, error 3). Las pestañas útiles son **Jobs** (el trabajo de lectura con sus 4 tareas) y **Executors** (los dos workers con sus tareas).
 3. La salida de la consola de la prueba con las tres comprobaciones en `OK`.
 
 ## 6. Problemas comunes

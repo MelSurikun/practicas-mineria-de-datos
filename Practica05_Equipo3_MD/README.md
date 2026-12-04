@@ -3,7 +3,9 @@
 
 Esta carpeta guarda el trabajo de la Práctica 5. La repartición entre las dos personas está en [reparticion.md](reparticion.md). El reporte no se sube al repositorio. Solo se pone en Drive, igual que en la P2, la P3 y la P4.
 
-Versión del 1 de diciembre de 2026. **La práctica está por empezar.** Este documento propone el caso de estudio, los datasets y la estructura. Se ajusta conforme avance el trabajo.
+Versión del 3 de diciembre de 2026. **La parte de Persona 1 está terminada**: clúster de Spark, esquema `ml`, datasets a partir de cubos, exploración, correlaciones con sus tiempos y guion del diagrama de arquitectura. Falta la parte de Persona 2 (transformación, entrenamiento, evaluación, dashboard y LLM). El avance de cada casilla está en [reparticion.md](reparticion.md).
+
+Para instalar todo y prender el clúster desde cero: [guias/guia_instalacion.md](guias/guia_instalacion.md).
 
 ## 1. De qué se trata
 
@@ -66,6 +68,15 @@ Lo que sigue son ideas para guiar el trabajo. Son hipótesis y no conclusiones. 
 - **El Accuracy va a engañar.** Un modelo que diga «no muere» para todos acierta cerca del 98.9 % en defunción. Por eso importan más el Recall, la Precision y el F1.
 - **La entidad pesará más para la hospitalización que para la defunción.** En la P4, la Ciudad de México tuvo muchos casos y poca hospitalización. Eso parece venir de cómo se atiende y se registra, no de la gravedad.
 - **Los cubos agregados darán modelos casi tan buenos como los casos individuales.** Si las variables son pocas y categóricas, la celda del cubo guarda toda la información que el modelo necesita.
+
+### Lo que ya se vio (3 de diciembre de 2026)
+
+Con la exploración y las correlaciones (detalle en [interpretacion_revisada.md](evidencias/correlaciones/interpretacion_revisada.md)):
+
+- **Primera hipótesis: se cumple en parte.** La edad es el antecedente más asociado con la defunción (r = 0.20 nacional y 0.26 en 60 y más). Para la hospitalización, el número de comorbilidades (r = 0.24) queda un poco arriba de la edad (r = 0.22).
+- **Segunda hipótesis: se cumple en la parte de las correlaciones.** La enfermedad renal crónica tiene r = 0.15 con la defunción, pero quien la tiene fallece 19.6 veces más. Falta ver si ayuda al modelo (Persona 2).
+- **Tercera, cuarta y quinta hipótesis:** se responden con los modelos de Persona 2.
+- **Spark no fue más rápido que un solo proceso.** Con estos datos y en una sola laptop, dos workers tardaron lo mismo que uno, y pandas calculó las correlaciones mucho más rápido. La sección 6 ya anticipaba esa posibilidad.
 
 ## 5. Caso de estudio y decisiones
 
@@ -157,7 +168,7 @@ Esta sección explica qué tenemos que poder contestar, tanto en el reporte como
 
 ## 7. Estructura de la carpeta
 
-Es la estructura propuesta. Se ajusta conforme avance el trabajo.
+Lo marcado con *(pendiente)* es de Persona 2 y todavía no existe.
 
 ```
 Practica05_Equipo3_MD/
@@ -170,13 +181,14 @@ Practica05_Equipo3_MD/
 │   ├── spark-defaults.conf  memoria y núcleos del driver y de los executors
 │   └── p5.env.ejemplo       variables de conexión (la copia p5.env con la contraseña no se sube)
 ├── guias/
-│   └── guia_spark_docker.md levantar el clúster y conectarlo a covid20a23sedi
+│   ├── guia_instalacion.md  qué tener instalado, cómo cargar y prender el clúster y el orden completo
+│   └── guia_spark_docker.md referencia del clúster: contenedores, capturas y problemas de conexión
 ├── sql/
 │   ├── 00_verificar_p4.sql       comprobaciones de dw y olap (no cambia nada)
 │   ├── 01_vistas_ml.sql          esquema ml, vista ml.v_casos y vistas ml.ds_<cubo>
 │   ├── 02_consultas_ml.sql       calidad de los confirmados, partición y celdas (evidencias)
 │   ├── 03_consultas_correlacion.sql  comprobación de tres coeficientes de Spark con corr()
-│   └── metabase/                 preguntas SQL del dashboard
+│   └── metabase/                 (pendiente) preguntas SQL del dashboard
 ├── scripts/
 │   ├── comun.py                  SparkSession, lectura y escritura por JDBC y cronómetro
 │   ├── prueba_conexion.py        Spark lee olap.v_hechos y compara con la P4
@@ -187,33 +199,35 @@ Practica05_Equipo3_MD/
 │   ├── medir_tiempos.ps1         experimento de tiempos con 1 y 2 workers
 │   ├── resumir_tiempos.py        medianas del experimento
 │   ├── graficar_p5.py            mapas de calor y gráfica de tiempos (con el estilo de la P4)
-│   ├── preparacion.py            StringIndexer, OneHotEncoder, VectorAssembler y StandardScaler
-│   ├── entrenar.py               regresión logística, árbol y random forest o GBT
-│   ├── evaluar.py                métricas, matrices de confusión e importancia de variables
+│   ├── preparacion.py            (pendiente) StringIndexer, OneHotEncoder, VectorAssembler y StandardScaler
+│   ├── entrenar.py               (pendiente) regresión logística, árbol y random forest o GBT
+│   ├── evaluar.py                (pendiente) métricas, matrices de confusión e importancia de variables
 │   ├── exportar_consultas.py     copia del de la P4
-│   ├── metabase_dashboard.py     arma el dashboard «P5 ML COVID»
-│   └── llm_modelo.py             interpretación de correlaciones y predicciones con Ollama
-├── diagramas/                    arquitectura.png
+│   ├── metabase_dashboard.py     (pendiente) arma el dashboard «P5 ML COVID»
+│   └── llm_modelo.py             (pendiente) interpretación de correlaciones y predicciones con Ollama
+├── diagramas/
+│   ├── arquitectura_guion.md     cajas, flechas y pie del diagrama de arquitectura
+│   └── arquitectura.drawio y .png  el diagrama dibujado en draw.io
 ├── evidencias/
 │   ├── verificacion/             salida de correr_p5.sql
 │   ├── spark/                    prueba de conexión y capturas de la Spark UI
 │   ├── datasets/                 conteos de cada dataset y de la partición
-│   ├── correlaciones/            matrices, tiempos e interpretación
-│   ├── modelos/                  parámetros, métricas, matrices de confusión y hallazgos.md
-│   ├── metabase/                 capturas del dashboard con fecha y su README
+│   ├── correlaciones/            exploración, coeficientes, tiempos, validaciones e interpretación
+│   ├── modelos/                  (pendiente) parámetros, métricas, matrices de confusión y hallazgos.md
+│   ├── metabase/                 (pendiente) capturas del dashboard con fecha y su README
 │   └── bitacora_errores_p5.md
-├── llm/                          prompts/, respuestas/, evaluacion.md y README
+├── llm/                          (pendiente) prompts/, respuestas/, evaluacion.md y README
 ├── datos/                        (no se sube) parquet de los datasets, partición y modelos
 ├── graficas/                     (no se sube)
 ├── entregables_profesor/         (no se sube) copia de los anexos para el profesor
-└── temp/                         (no se sube) enunciado, prácticas anteriores y borradores del reporte
+└── temp/                         (no se sube) enunciado, prácticas anteriores y el reporte en Word
 ```
 
 ## 8. Cómo correrlo
 
 Se necesita lo mismo que en la P4 (PostgreSQL 15 o posterior, la base `covid20a23sedi` con `dw` y `olap`, y psql) más Docker Desktop. Si `olap` no existe, primero se corre `correr_p4.sql` de la P4 (sección 8 de su [README](../Practica04_Equipo3_MD/README.md)).
 
-**El clúster ya está listo para probarse.** Los detalles, la memoria de Docker y los problemas comunes están en [guias/guia_spark_docker.md](guias/guia_spark_docker.md). En Windows, con PowerShell, parados en `Practica05_Equipo3_MD`:
+Qué tener instalado y qué debe tener la base antes de empezar: [guias/guia_instalacion.md](guias/guia_instalacion.md). Los problemas comunes del clúster: [guias/guia_spark_docker.md](guias/guia_spark_docker.md). En Windows, con PowerShell, parados en `Practica05_Equipo3_MD`:
 
 ```powershell
 Copy-Item docker\p5.env.ejemplo docker\p5.env                          # una sola vez, y escribir la contraseña
@@ -254,7 +268,7 @@ Las contraseñas no van en el código. En el clúster salen de `docker/p5.env`. 
 
 ## 9. Qué no se sube
 
-- El reporte y cualquier `.docx`. Van en Drive.
+- El reporte y cualquier `.docx`. Van en Drive. El Word de trabajo está en `temp/Reporte_Practica05_Equipo3.docx`.
 - `temp/`, `graficas/` y `entregables_profesor/`. Ya están en el `.gitignore` de la raíz.
 - `datos/` (parquet y modelos entrenados). Ya está en el `.gitignore`.
 - `docker/p5.env` y cualquier otro `.env` con contraseñas. Los cubre el patrón `*.env`. El ejemplo `p5.env.ejemplo` sí se sube, sin contraseña.
