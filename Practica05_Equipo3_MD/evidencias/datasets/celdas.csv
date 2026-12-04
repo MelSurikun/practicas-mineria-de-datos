@@ -1,0 +1,4 @@
+dataset,dimensiones,celdas_spark,celdas_sql,diferencias
+d1_edad_sexo,2,22,22,0
+d2_edad_sexo_comorb,12,2901,2901,0
+d3_edad_sexo_comorb_entidad_mes,14,39212,39212,0

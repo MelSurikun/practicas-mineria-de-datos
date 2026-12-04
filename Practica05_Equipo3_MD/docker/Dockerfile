@@ -21,11 +21,14 @@ RUN pip3 install --no-cache-dir \
         numpy==1.26.4 \
         pandas==2.1.4 \
         pyarrow==14.0.2 \
-        matplotlib==3.8.4
+        matplotlib==3.8.4 \
+        tzdata==2024.2
 
 # La imagen oficial no pone /opt/spark/bin en el PATH, así que `spark-submit` no se encontraba
 # (bitácora, error 1). matplotlib necesita una carpeta de caché con permiso de escritura.
+# TZ pone la hora de México en los registros de Spark (bitácora, error 2).
 ENV PATH="/opt/spark/bin:${PATH}" \
+    TZ=America/Mexico_City \
     MPLCONFIGDIR=/tmp/matplotlib \
     PYTHONIOENCODING=utf-8
 

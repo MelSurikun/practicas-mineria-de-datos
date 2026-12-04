@@ -174,6 +174,7 @@ Practica05_Equipo3_MD/
 ├── sql/
 │   ├── 00_verificar_p4.sql       comprobaciones de dw y olap (no cambia nada)
 │   ├── 01_vistas_ml.sql          esquema ml, vista ml.v_casos y vistas ml.ds_<cubo>
+│   ├── 02_consultas_ml.sql       calidad de los confirmados, partición y celdas (evidencias)
 │   └── metabase/                 preguntas SQL del dashboard
 ├── scripts/
 │   ├── comun.py                  SparkSession, lectura y escritura por JDBC y cronómetro
@@ -215,13 +216,19 @@ docker compose -f docker/docker-compose.yml up -d                       # Spark 
 docker exec spark-master spark-submit /opt/p5/scripts/prueba_conexion.py
 ```
 
-*Pendiente.* Lo que sigue se completa cuando existan los scripts de las fases 2 a 4.
+Después se crea el esquema `ml` y se arman los datasets (Fase 2). `correr_p5.sql` tarda unos dos minutos y `datasets.py` unos siete.
 
 ```powershell
 $env:PGCLIENTENCODING = "UTF8"
 $psql = "C:\Program Files\PostgreSQL\17\bin\psql.exe"
-& $psql -h localhost -U postgres -d covid20a23sedi -f correr_p5.sql    # verifica y crea el esquema ml
-docker exec spark-master spark-submit /opt/p5/scripts/datasets.py     # datasets y partición
+& $psql -q -h localhost -U postgres -d covid20a23sedi -f correr_p5.sql 2>&1 | Out-File -Encoding utf8 evidencias/verificacion/correr_p5.txt
+python scripts/exportar_consultas.py sql/02_consultas_ml.sql datasets    # calidad, partición y celdas
+docker exec spark-master spark-submit /opt/p5/scripts/datasets.py         # parquet de los datasets y la partición
+```
+
+*Pendiente.* Lo que sigue se completa cuando existan los scripts de las fases 3 y 4.
+
+```powershell
 docker exec spark-master spark-submit /opt/p5/scripts/correlaciones.py
 docker exec spark-master spark-submit /opt/p5/scripts/entrenar.py
 docker exec spark-master spark-submit /opt/p5/scripts/evaluar.py

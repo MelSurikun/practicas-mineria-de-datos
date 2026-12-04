@@ -1,0 +1,9 @@
+fecha,script,executors,particiones,etapa,segundos
+2026-12-03 17:09:30,datasets,2,4,lectura_jdbc_v_casos,81.362
+2026-12-03 17:09:30,datasets,2,4,escritura_particion_d4_prueba,39.189
+2026-12-03 17:09:30,datasets,2,4,cubo_d1_edad_sexo,18.205
+2026-12-03 17:09:30,datasets,2,4,comparacion_sql_d1_edad_sexo,60.568
+2026-12-03 17:09:30,datasets,2,4,cubo_d2_edad_sexo_comorb,18.524
+2026-12-03 17:09:30,datasets,2,4,comparacion_sql_d2_edad_sexo_comorb,78.294
+2026-12-03 17:09:30,datasets,2,4,cubo_d3_edad_sexo_comorb_entidad_mes,15.138
+2026-12-03 17:09:30,datasets,2,4,comparacion_sql_d3_edad_sexo_comorb_entidad_mes,129.868

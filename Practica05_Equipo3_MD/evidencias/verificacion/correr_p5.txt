@@ -1,0 +1,78 @@
+Paso 1 de 2: verificar la P3 y la P4 en la base covid20a23sedi
+
+Verificacion del modelo de la P3 (todas deben decir OK):
+ #  |                  comprobacion                   | esperado | obtenido | resultado 
+----+-------------------------------------------------+----------+----------+-----------
+  1 | Casos en dw.fact_casos_covid                    |  2099997 |  2099997 | OK
+  2 | ID_REGISTRO distintos en los hechos             |  2099997 |  2099997 | OK
+  3 | Llaves FK declaradas y validadas                |       16 |       16 | OK
+  4 | Filas en dim_tiempo                             |      732 |      732 | OK
+  5 | Filas en dim_ubicacion                          |     2502 |     2502 | OK
+  6 | Filas en dim_atencion                           |       25 |       25 | OK
+  7 | Filas en dim_edad                               |      123 |      123 | OK
+  8 | Filas en dim_diagnostico                        |       66 |       66 | OK
+  9 | Filas en dim_calidad                            |       23 |       23 | OK
+ 10 | Hechos sin su fecha de sintomas                 |        0 |        0 | OK
+ 11 | Hechos sin su municipio de residencia           |        0 |        0 | OK
+ 12 | Hechos sin su atencion                          |        0 |        0 | OK
+ 13 | Hechos sin su edad                              |        0 |        0 | OK
+ 14 | Hechos sin su diagnostico                       |        0 |        0 | OK
+ 15 | Hechos sin su registro de calidad               |        0 |        0 | OK
+ 16 | Fechas de sintomas en miembro especial (-1, -2) |        0 |        0 | OK
+ 17 | Hospitalizados = tipo de paciente 2             |   101630 |   101630 | OK
+ 18 | Casos con tipo de paciente 2                    |   101630 |   101630 | OK
+(18 filas)
+
+El modelo de la P3 esta completo.
+
+Verificacion de la vista de la P4 (todas deben decir OK):
+ # |               comprobacion               | esperado | obtenido | resultado 
+---+------------------------------------------+----------+----------+-----------
+ 1 | Filas en olap.v_hechos                   |  2099997 |  2099997 | OK
+ 2 | Confirmados en olap.v_hechos             |   882022 |   882022 | OK
+ 3 | Letalidad nacional entre confirmados (%) |    1.126 |    1.126 | OK
+ 4 | Tablas fisicas en el esquema olap        |        0 |        0 | OK
+(4 filas)
+
+La P3 y la P4 estan completas.
+
+Paso 2 de 2: esquema ml, casos, particion y datasets
+psql:sql/01_vistas_ml.sql:29: NOTICE:  el esquema «ml» ya existe, omitiendo
+
+Casos por conjunto (completo = f son los que no entran a los datasets):
+ completo |   conjunto    | casos  | defunciones | letalidad_pct | hospitalizados | hosp_pct 
+----------+---------------+--------+-------------+---------------+----------------+----------
+ t        | entrenamiento | 700537 |        7811 |         1.115 |          22965 |    3.278
+ t        | prueba        | 175840 |        2008 |         1.142 |           5841 |    3.322
+ f        | entrenamiento |   4528 |          87 |         1.921 |            245 |    5.411
+ f        | prueba        |   1117 |          26 |         2.328 |             72 |    6.446
+(4 filas)
+
+
+Celdas de cada dataset:
+       dataset       | celdas 
+---------------------+--------
+ D1 edad x sexo      |     22
+ D2 + comorbilidades |   2901
+ D3 + entidad y mes  |  39212
+(3 filas)
+
+
+Comprobaciones del esquema ml (todas deben decir OK):
+ #  |                   comprobacion                   | esperado | obtenido | resultado 
+----+--------------------------------------------------+----------+----------+-----------
+  1 | Casos confirmados en ml.v_casos                  |   882022 |   882022 | OK
+  2 | Letalidad de ml.v_casos (%)                      |    1.126 |    1.126 | OK
+  3 | Entrenamiento + prueba = completos               |   876377 |   876377 | OK
+  4 | Entrenamiento entre 79 % y 81 % (1 = si)         |        1 |        1 | OK
+  5 | Casos de ml.v_entrenamiento = entrenamiento      |   700537 |   700537 | OK
+  6 | Casos de ml.v_prueba = prueba                    |   175840 |   175840 | OK
+  7 | D1: suma de n_casos = entrenamiento              |   700537 |   700537 | OK
+  8 | D2: suma de n_casos = entrenamiento              |   700537 |   700537 | OK
+  9 | D3: suma de n_casos = entrenamiento              |   700537 |   700537 | OK
+ 10 | D1 a D3: defunciones = entrenamiento (1 = si)    |        1 |        1 | OK
+ 11 | D1 a D3: hospitalizados = entrenamiento (1 = si) |        1 |        1 | OK
+ 12 | Tablas en ml que no son de resultados            |        0 |        0 | OK
+(12 filas)
+
+Listo: el esquema ml cuadra. Siguiente paso: docker exec spark-master spark-submit /opt/p5/scripts/datasets.py

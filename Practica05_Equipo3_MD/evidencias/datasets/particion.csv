@@ -1,0 +1,3 @@
+conjunto,casos,pct_casos,defunciones,letalidad_pct,hospitalizados,hospitalizacion_pct
+entrenamiento,700537,79.94,7811,1.115,22965,3.278
+prueba,175840,20.06,2008,1.142,5841,3.322

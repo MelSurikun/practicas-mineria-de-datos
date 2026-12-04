@@ -18,10 +18,12 @@ import time
 from contextlib import contextmanager
 from datetime import datetime
 from pathlib import Path
+from zoneinfo import ZoneInfo
 
 from pyspark.sql import DataFrame, SparkSession
 
 SEMILLA = 42
+ZONA = ZoneInfo("America/Mexico_City")
 
 RAIZ = Path(__file__).resolve().parent.parent          # /opt/p5 dentro del contenedor
 DATOS = RAIZ / "datos"                                  # no se sube
@@ -170,7 +172,8 @@ class Cronometro:
 
 
 def ahora() -> str:
-    return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    """Fecha y hora de la Ciudad de México. El contenedor corre en UTC (bitácora, error 2)."""
+    return datetime.now(ZONA).strftime("%Y-%m-%d %H:%M:%S")
 
 
 def carpeta(*partes: str) -> Path:

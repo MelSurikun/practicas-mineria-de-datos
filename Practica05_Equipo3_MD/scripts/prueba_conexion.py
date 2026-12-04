@@ -6,6 +6,10 @@ mismo que PostgreSQL: 2,099,997 casos, 882,022 confirmados y letalidad de 1.126 
 Uso, con el clúster arriba y parados en Practica05_Equipo3_MD:
     docker exec spark-master spark-submit /opt/p5/scripts/prueba_conexion.py
     docker exec spark-master spark-submit /opt/p5/scripts/prueba_conexion.py --particiones 8
+    docker exec spark-master spark-submit /opt/p5/scripts/prueba_conexion.py --esperar 120
+
+--esperar deja viva la interfaz de localhost:4040 esos segundos al terminar, para capturar las
+pestañas Jobs y Executors con el trabajo ya hecho.
 
 Salida: evidencias/spark/prueba_conexion.txt (se reemplaza) y evidencias/spark/tiempos_prueba.csv
 (se acumula). Mientras corre, la interfaz del trabajo está en http://localhost:4040.
@@ -13,6 +17,7 @@ Salida: evidencias/spark/prueba_conexion.txt (se reemplaza) y evidencias/spark/t
 
 import argparse
 import sys
+import time
 
 from pyspark.sql import functions as F
 
@@ -32,6 +37,8 @@ CONSULTA = """
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--particiones", type=int, default=4)
+    parser.add_argument("--esperar", type=int, default=0,
+                        help="segundos que la interfaz de localhost:4040 sigue viva al terminar")
     args = parser.parse_args()
 
     spark = comun.crear_sesion("prueba de conexion")
@@ -86,6 +93,10 @@ def main() -> int:
     (salida / "prueba_conexion.txt").write_text(texto + "\n", encoding="utf-8")
     crono.guardar(salida / "tiempos_prueba.csv")
 
+    if args.esperar > 0:
+        print(f"\nLa interfaz sigue en http://localhost:4040 durante {args.esperar} s. "
+              "Capturen Jobs y Executors.")
+        time.sleep(args.esperar)
     spark.stop()
     return 0 if todo_ok else 1
 

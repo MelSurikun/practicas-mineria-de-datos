@@ -1,0 +1,11 @@
+dataset,conjunto,objetivo,filas,casos,positivos,pct_positivos
+d4_caso,entrenamiento,defuncion,700537,700537,7811,1.115
+d4_caso,entrenamiento,hospitalizacion,700537,700537,22965,3.278
+prueba,prueba,defuncion,175840,175840,2008,1.142
+prueba,prueba,hospitalizacion,175840,175840,5841,3.322
+d1_edad_sexo,entrenamiento,defuncion,44,700537,7811,1.115
+d1_edad_sexo,entrenamiento,hospitalizacion,44,700537,22965,3.278
+d2_edad_sexo_comorb,entrenamiento,defuncion,3755,700537,7811,1.115
+d2_edad_sexo_comorb,entrenamiento,hospitalizacion,4091,700537,22965,3.278
+d3_edad_sexo_comorb_entidad_mes,entrenamiento,defuncion,42235,700537,7811,1.115
+d3_edad_sexo_comorb_entidad_mes,entrenamiento,hospitalizacion,45617,700537,22965,3.278
