@@ -1,0 +1,46 @@
+Práctica 05, Equipo 3. Exploración estadística en Spark
+Fecha: 2026-12-03 18:14:48
+Spark 3.5.3, 2 executors
+Confirmados completos: 876,377
+
+Edad (mediana) por desenlace:
+  nacional   fallecidos 72 años, sobrevivientes 37 años
+  cdmx       fallecidos 73 años, sobrevivientes 38 años
+  60_y_mas   fallecidos 77 años, sobrevivientes 67 años
+
+Banderas, nacional, ordenadas por riesgo relativo de defunción:
+  variable         prevalencia %  let. con %  let. sin %     RR
+  neumonia                 2.132      34.122       0.401   85.0
+  intubado                 0.234      77.583       0.941  82.45
+  uci                      0.188      49.757       1.029  48.36
+  renal_cronica            0.699      19.432       0.992   19.6
+  epoc                     0.457      14.757       1.058  13.95
+  cardiovascular            0.74      10.304       1.052   9.79
+  inmusupr                 0.462      10.099       1.079   9.36
+  diabetes                 5.987       6.945       0.749   9.27
+  hipertension             8.832       5.917       0.656   9.02
+  otra_com                 1.415        6.21       1.047   5.93
+  hombre                  43.783       1.559       0.779    2.0
+  obesidad                 6.551         2.0       1.059   1.89
+  tabaquismo               4.206       2.002       1.082   1.85
+  asma                     1.821        0.99       1.123   0.88
+  hospitalizado            3.287      34.087         0.0    n/d
+
+Letalidad por número de comorbilidades:
+  0          710,197 casos  0.432%
+  1          113,464 casos  2.334%
+  2           38,895 casos  6.158%
+  3 o más     13,821 casos  12.358%
+
+Las cinco entidades con más confirmados:
+  CIUDAD DE MÉXICO        205,182 casos  letalidad 0.463%  hospitalización 1.724%
+  MÉXICO                   83,442 casos  letalidad 1.256%  hospitalización 4.463%
+  NUEVO LEÓN               60,281 casos  letalidad 0.843%  hospitalización 2.709%
+  JALISCO                  46,180 casos  letalidad 1.784%  hospitalización 4.249%
+  GUANAJUATO               38,759 casos  letalidad 1.187%  hospitalización 3.576%
+
+Tiempos (segundos):
+  lectura_parquet: 22.437
+  edad: 31.503
+  banderas: 22.491
+  comorbilidades_y_entidades: 8.624

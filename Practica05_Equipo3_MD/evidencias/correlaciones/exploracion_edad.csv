@@ -1,0 +1,10 @@
+poblacion,desenlace,n,media,desviacion,minimo,q1,mediana,q3,maximo
+nacional,todos,876377,38.36,16.3,0,27,37,49,120
+nacional,fallecio,9819,69.55,16.67,0,60,72,82,107
+nacional,sobrevivio,866558,38.01,15.95,0,27,37,48,120
+cdmx,todos,205182,38.79,17.25,0,26,38,51,120
+cdmx,fallecio,950,70.89,16.04,1,60,73,83,102
+cdmx,sobrevivio,204232,38.64,17.11,0,26,38,51,120
+60_y_mas,todos,88324,69.56,8.52,60,63,67,75,120
+60_y_mas,fallecio,7525,76.7,9.57,60,69,77,84,107
+60_y_mas,sobrevivio,80799,68.9,8.1,60,62,67,73,120

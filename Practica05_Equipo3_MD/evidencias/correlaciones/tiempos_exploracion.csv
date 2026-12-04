@@ -1,0 +1,17 @@
+fecha,script,executors,poblacion,etapa,segundos
+2026-12-03 18:08:08,exploracion,2,todas,lectura_parquet,23.218
+2026-12-03 18:08:08,exploracion,2,todas,edad,27.369
+2026-12-03 18:08:08,exploracion,2,todas,banderas,19.762
+2026-12-03 18:08:08,exploracion,2,todas,comorbilidades_y_entidades,8.142
+2026-12-03 18:10:11,exploracion,2,todas,lectura_parquet,23.527
+2026-12-03 18:10:11,exploracion,2,todas,edad,22.819
+2026-12-03 18:10:11,exploracion,2,todas,banderas,18.96
+2026-12-03 18:10:11,exploracion,2,todas,comorbilidades_y_entidades,20.776
+2026-12-03 18:12:56,exploracion,2,todas,lectura_parquet,24.194
+2026-12-03 18:12:56,exploracion,2,todas,edad,33.871
+2026-12-03 18:12:56,exploracion,2,todas,banderas,24.389
+2026-12-03 18:12:56,exploracion,2,todas,comorbilidades_y_entidades,9.768
+2026-12-03 18:14:48,exploracion,2,todas,lectura_parquet,22.437
+2026-12-03 18:14:48,exploracion,2,todas,edad,31.503
+2026-12-03 18:14:48,exploracion,2,todas,banderas,22.491
+2026-12-03 18:14:48,exploracion,2,todas,comorbilidades_y_entidades,8.624

@@ -175,12 +175,18 @@ Practica05_Equipo3_MD/
 │   ├── 00_verificar_p4.sql       comprobaciones de dw y olap (no cambia nada)
 │   ├── 01_vistas_ml.sql          esquema ml, vista ml.v_casos y vistas ml.ds_<cubo>
 │   ├── 02_consultas_ml.sql       calidad de los confirmados, partición y celdas (evidencias)
+│   ├── 03_consultas_correlacion.sql  comprobación de tres coeficientes de Spark con corr()
 │   └── metabase/                 preguntas SQL del dashboard
 ├── scripts/
 │   ├── comun.py                  SparkSession, lectura y escritura por JDBC y cronómetro
 │   ├── prueba_conexion.py        Spark lee olap.v_hechos y compara con la P4
 │   ├── datasets.py               cubos de la lattice a parquet y partición entrenamiento/prueba
+│   ├── exploracion.py            exploración estadística en Spark (edad, banderas, entidades)
 │   ├── correlaciones.py          Pearson y Spearman en Spark, tiempos e interpretación semiautomática
+│   ├── correlaciones_pandas.py   línea base sin clúster y validación de los coeficientes
+│   ├── medir_tiempos.ps1         experimento de tiempos con 1 y 2 workers
+│   ├── resumir_tiempos.py        medianas del experimento
+│   ├── graficar_p5.py            mapas de calor y gráfica de tiempos (con el estilo de la P4)
 │   ├── preparacion.py            StringIndexer, OneHotEncoder, VectorAssembler y StandardScaler
 │   ├── entrenar.py               regresión logística, árbol y random forest o GBT
 │   ├── evaluar.py                métricas, matrices de confusión e importancia de variables
@@ -226,10 +232,19 @@ python scripts/exportar_consultas.py sql/02_consultas_ml.sql datasets    # calid
 docker exec spark-master spark-submit /opt/p5/scripts/datasets.py         # parquet de los datasets y la partición
 ```
 
-*Pendiente.* Lo que sigue se completa cuando existan los scripts de las fases 3 y 4.
+Exploración y correlaciones (Fase 3). El experimento de tiempos tarda unos 50 minutos y no conviene usar la base mientras corre.
 
 ```powershell
-docker exec spark-master spark-submit /opt/p5/scripts/correlaciones.py
+docker exec spark-master spark-submit /opt/p5/scripts/exploracion.py
+docker exec spark-master spark-submit /opt/p5/scripts/correlaciones.py     # también escribe ml.resultados_correlacion
+powershell -ExecutionPolicy Bypass -File scripts/medir_tiempos.ps1          # 1 y 2 workers, pandas y medianas
+python scripts/exportar_consultas.py sql/03_consultas_correlacion.sql correlaciones
+python scripts/graficar_p5.py                                              # figuras en graficas/
+```
+
+*Pendiente.* Lo que sigue se completa cuando existan los scripts de Persona 2.
+
+```powershell
 docker exec spark-master spark-submit /opt/p5/scripts/entrenar.py
 docker exec spark-master spark-submit /opt/p5/scripts/evaluar.py
 docker compose -f docker/docker-compose.yml down                      # apaga el clúster

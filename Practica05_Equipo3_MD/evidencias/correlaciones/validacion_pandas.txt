@@ -1,0 +1,5 @@
+Práctica 05, Equipo 3. Validación de Spark contra pandas
+Fecha: 2026-12-03 19:27:09
+Casos: 876,377. Coeficientes comparados (nacional, Pearson y Spearman): 306
+Diferencia máxima: 0.000050
+Resultado: coinciden (tolerancia 0.001; Spark guarda 4 decimales).

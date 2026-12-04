@@ -79,13 +79,14 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 - [x] Resultados y conteos en `evidencias/datasets/`. Las consultas de `sql/02_consultas_ml.sql` se exportan con `scripts/exportar_consultas.py`. Los demás archivos salen de `datasets.py`.
 
 ### Pasos 2 y 3. Correlaciones en Spark (15% + 15%)
-- [ ] `scripts/correlaciones.py`: Pearson y Spearman con `pyspark.ml.stat.Correlation` sobre un vector con edad, sexo, las 10 comorbilidades, neumonía, tipo de paciente, UCI, intubado y defunción. Entre dos variables binarias, Pearson es el coeficiente phi, y así se explica en el reporte.
-- [ ] Al menos los pares del enunciado: edad ↔ defunción, edad ↔ neumonía, obesidad ↔ defunción, diabetes ↔ defunción y edad ↔ tipo de paciente.
-- [ ] Tres poblaciones, como permite el enunciado: nacional, Ciudad de México y 60 años y más.
-- [ ] Tabla de tiempos de ejecución: lectura por JDBC, ensamblado del vector y cálculo de la correlación. Se mide con 1 y con 2 workers y con distintas particiones. Cada corrida se repite tres veces y se reporta la mediana.
-- [ ] Interpretación semiautomática: el script redacta una frase por par con reglas de magnitud (despreciable, débil, moderada o fuerte) y de signo. Después se revisa a mano. El borrador automático y la versión revisada se guardan los dos.
-- [ ] Mapa de calor de la matriz de correlación en `graficas/`.
-- [ ] Resultados en `evidencias/correlaciones/` y en la tabla `ml.resultados_correlacion` para el dashboard.
+- [x] `scripts/exploracion.py`: exploración previa en Spark (edad por desenlace, prevalencia y riesgo relativo de cada bandera, letalidad por número de comorbilidades y por entidad).
+- [x] `scripts/correlaciones.py`: Pearson y Spearman con `pyspark.ml.stat.Correlation` sobre un vector con edad, sexo, las 10 comorbilidades, el número de comorbilidades, neumonía, tipo de paciente, UCI, intubado y defunción (18 variables, 153 pares). Entre dos variables binarias, Pearson es el coeficiente phi, y así se explica en el reporte.
+- [x] Al menos los pares del enunciado: edad ↔ defunción, edad ↔ neumonía, obesidad ↔ defunción, diabetes ↔ defunción y edad ↔ tipo de paciente.
+- [x] Tres poblaciones, como permite el enunciado: nacional, Ciudad de México y 60 años y más.
+- [x] Tabla de tiempos de ejecución: lectura por JDBC, ensamblado del vector y cálculo de la correlación. Se mide con 1 y con 2 workers y con 2, 4 y 8 particiones. Cada corrida se repite tres veces y se reporta la mediana (`scripts/medir_tiempos.ps1`, 50 minutos). Incluye la línea base con pandas en un solo proceso. Resultado: con estos datos, 2 workers no son más rápidos que 1, y pandas es más rápido que Spark.
+- [x] Interpretación semiautomática: el script redacta una frase por par con reglas de magnitud (despreciable, débil, moderada o fuerte) y de signo. Después se revisa a mano. El borrador automático y la versión revisada se guardan los dos.
+- [x] Mapas de calor de las tres poblaciones, correlación con la defunción y tiempos en `graficas/` (`scripts/graficar_p5.py`).
+- [x] Resultados en `evidencias/correlaciones/` y en la tabla `ml.resultados_correlacion` para el dashboard. Validados contra pandas (306 coeficientes, diferencia máxima 0.00005) y contra `corr()` de PostgreSQL (`sql/03_consultas_correlacion.sql`).
 
 ### Arquitectura del sistema de Data Mining
 - [ ] `diagramas/arquitectura.png` con todo el ecosistema usado hasta ahora: los CSV de la Secretaría de Salud, PostgreSQL con sus esquemas (`public`, `dw`, `olap` y `ml`), DBeaver, los scripts de Python, el clúster de Spark en Docker con MLlib, Metabase, Ollama, Drive y GitHub.
@@ -103,6 +104,19 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 ---
 
 ## 4. Persona 2 · Modelo, evaluación, dashboard y LLM
+
+### Lo que ya dejó listo Persona 1 (3 de diciembre de 2026)
+
+Antes de empezar, Persona 2 lee estos avisos. Salen de los pasos 1 a 3 y cambian decisiones del modelo.
+
+- **El clúster funciona.** Cada quien crea su propio `docker/p5.env` con su contraseña (copia de `p5.env.ejemplo`). La contraseña no se pasa por el repositorio. Guía: [guias/guia_spark_docker.md](guias/guia_spark_docker.md).
+- **Los datasets están en `datos/`**, en parquet: `particion/`, `d4_caso/` (entrenamiento a nivel caso), `prueba/` (el mismo conjunto para todos los modelos) y los cubos `d1_edad_sexo`, `d2_edad_sexo_comorb` y `d3_edad_sexo_comorb_entidad_mes`. Cada cubo trae `celdas/` y `largo/<objetivo>/` con `etiqueta` y `peso`, listo para `weightCol`. Detalle en [evidencias/datasets/README.md](evidencias/datasets/README.md). Como `datos/` no se sube, se regenera con `datasets.py`.
+- **D3 está muy disperso.** El 77 % de sus 39,212 celdas tiene menos de 5 casos (`evidencias/datasets/celdas_por_dataset.csv`). Puede generalizar peor que D2.
+- **La tabla `ml.resultados_correlacion` ya existe**, con 918 filas (153 pares × 2 métodos × 3 poblaciones). Es la tarjeta de resultados de correlación del dashboard.
+- **No meter juntos el número de comorbilidades y las banderas en la regresión logística.** Se asocian mucho entre sí (r = 0.72 con hipertensión, 0.65 con diabetes y 0.55 con obesidad). El modelo reparte el efecto entre ellas y los coeficientes dejan de leerse bien. Usar uno de los dos enfoques, o los dos en modelos separados.
+- **Todas las defunciones de confirmados son de hospitalizados.** La letalidad de los ambulatorios es 0.0 % en las tres poblaciones (`evidencias/correlaciones/exploracion_banderas.csv`). Es otra razón para que el tipo de paciente no entre al modelo de defunción.
+- **Las comorbilidades tienen correlación baja pero riesgo alto.** Por ejemplo, la enfermedad renal crónica tiene r = 0.15 con la defunción, pero quien la tiene fallece 19.6 veces más. Sirve para la discusión de la importancia de variables.
+- **Los casos incompletos (0.64 %) se excluyeron y tenían más letalidad** (2.0 % contra 1.12 %). Va en las limitaciones.
 
 ### Mientras Persona 1 monta el clúster
 - [ ] Instalar Docker Desktop y levantar el mismo `docker-compose.yml` en cuanto exista.

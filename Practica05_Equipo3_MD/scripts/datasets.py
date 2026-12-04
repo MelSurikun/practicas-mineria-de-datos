@@ -22,7 +22,6 @@ Salidas en evidencias/datasets/: conteos.csv, celdas.csv, d1_tasas.csv, datasets
 """
 
 import argparse
-import csv
 import sys
 
 from pyspark.sql import DataFrame
@@ -30,8 +29,7 @@ from pyspark.sql import functions as F
 
 import comun
 
-COMORBILIDADES = ["diabetes", "epoc", "asma", "inmusupr", "hipertension", "otra_com",
-                  "cardiovascular", "obesidad", "renal_cronica", "tabaquismo"]
+COMORBILIDADES = comun.COMORBILIDADES
 
 CUBOS = {
     # nombre: (dimensiones, vista de PostgreSQL con el mismo cubo)
@@ -144,9 +142,9 @@ def main() -> int:
 
     # 4. Evidencias.
     salida = comun.carpeta("evidencias", "datasets")
-    escribir_csv(salida / "conteos.csv", conteos)
-    escribir_csv(salida / "celdas.csv", celdas)
-    escribir_csv(salida / "d1_tasas.csv", [f.asDict() for f in tasas])
+    comun.escribir_csv(salida / "conteos.csv", conteos)
+    comun.escribir_csv(salida / "celdas.csv", celdas)
+    comun.escribir_csv(salida / "d1_tasas.csv", [f.asDict() for f in tasas])
     crono.guardar(salida / "tiempos.csv")
 
     n_completos = entrenamiento.count() + prueba.count()
@@ -180,13 +178,6 @@ def main() -> int:
 
     spark.stop()
     return 0 if diferencias == 0 else 1
-
-
-def escribir_csv(ruta, filas: list[dict]) -> None:
-    with ruta.open("w", newline="", encoding="utf-8") as f:
-        escritor = csv.DictWriter(f, fieldnames=list(filas[0].keys()))
-        escritor.writeheader()
-        escritor.writerows(filas)
 
 
 if __name__ == "__main__":

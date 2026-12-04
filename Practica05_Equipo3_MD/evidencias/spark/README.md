@@ -12,3 +12,14 @@ Salidas de la prueba de conexión Spark-PostgreSQL (paso 0) y capturas de la int
 | `2026-12-03_spark_executors.png` | `localhost:4040`, pestaña Executors, con el driver y los dos executors y sus tareas completadas |
 
 Las dos capturas de `localhost:4040` se repiten con `prueba_conexion.py --esperar 120` (bitácora, error 3).
+
+## Experimento de tiempos (pasos 2 y 3)
+
+Capturas tomadas mientras corría `scripts/medir_tiempos.ps1`. Los tiempos están en `../correlaciones/`.
+
+| Archivo | Qué demuestra |
+|---|---|
+| `2026-12-03_spark_stages_2workers.png` | `localhost:4040`, pestaña Stages, de una corrida con 8 particiones: la lectura JDBC se reparte en 8 tareas |
+| `2026-12-03_spark_executors_2workers.png` | `localhost:4040`, pestaña Executors: el driver y los dos executors trabajando al mismo tiempo |
+| `2026-12-03_spark_master_1worker.png` | `localhost:8080` en la segunda mitad del experimento: un worker en DEAD y uno en ALIVE, y las corridas anteriores con 2 núcleos |
+| `2026-12-03_spark_executors_1worker.png` | `localhost:4040`, pestaña Executors: el driver y un solo executor |

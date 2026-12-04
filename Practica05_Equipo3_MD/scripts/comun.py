@@ -30,6 +30,29 @@ DATOS = RAIZ / "datos"                                  # no se sube
 EVIDENCIAS = RAIZ / "evidencias"
 GRAFICAS = RAIZ / "graficas"                            # no se sube
 
+COMORBILIDADES = ["diabetes", "epoc", "asma", "inmusupr", "hipertension", "otra_com",
+                  "cardiovascular", "obesidad", "renal_cronica", "tabaquismo"]
+
+# Variables de ml.v_casos que entran a la exploración y a las correlaciones, con su papel:
+#   antecedente  se conoce al llegar a la unidad médica (puede entrar al modelo)
+#   atencion     ocurre durante la atención (consecuencia de la gravedad; no entra al modelo)
+#   desenlace    lo que se quiere predecir
+VARIABLES = {
+    "edad_anios": "antecedente", "hombre": "antecedente",
+    **{c: "antecedente" for c in COMORBILIDADES},
+    "num_comorbilidades": "antecedente",
+    "neumonia": "atencion", "hospitalizado": "atencion", "uci": "atencion", "intubado": "atencion",
+    "defuncion": "desenlace",
+}
+
+# Poblaciones que permite el enunciado («puede filtrar por edad o por ciudad»). La condición sirve
+# igual en Spark (DataFrame.where) y en SQL.
+POBLACIONES = {
+    "nacional": "true",
+    "cdmx": "cve_entidad = 9",
+    "60_y_mas": "edad_anios >= 60",
+}
+
 
 # ---------------------------------------------------------------- conexión
 
@@ -149,12 +172,13 @@ class Cronometro:
         self.filas: list[dict] = []
 
     @contextmanager
-    def etapa(self, nombre: str):
+    def etapa(self, nombre: str, **extra):
+        """`extra` reemplaza valores del contexto solo para esta etapa (por ejemplo, la población)."""
         inicio = time.perf_counter()
         yield
         segundos = time.perf_counter() - inicio
-        self.filas.append({**self.contexto, "etapa": nombre, "segundos": round(segundos, 3)})
-        print(f"  {nombre}: {segundos:.2f} s")
+        self.filas.append({**self.contexto, **extra, "etapa": nombre, "segundos": round(segundos, 3)})
+        print(f"  {nombre} {' '.join(map(str, extra.values()))}: {segundos:.2f} s")
 
     def guardar(self, ruta: Path) -> None:
         """Agrega las filas al CSV; escribe el encabezado solo si el archivo es nuevo."""
@@ -169,6 +193,15 @@ class Cronometro:
                 escritor.writeheader()
             for fila in self.filas:
                 escritor.writerow({"fecha": ahora(), **fila})
+
+
+def escribir_csv(ruta: Path, filas: list[dict]) -> None:
+    """Escribe una lista de diccionarios como CSV en UTF-8 (reemplaza el archivo)."""
+    ruta.parent.mkdir(parents=True, exist_ok=True)
+    with ruta.open("w", newline="", encoding="utf-8") as f:
+        escritor = csv.DictWriter(f, fieldnames=list(filas[0].keys()))
+        escritor.writeheader()
+        escritor.writerows(filas)
 
 
 def ahora() -> str:
