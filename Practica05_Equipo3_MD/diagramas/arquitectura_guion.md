@@ -1,9 +1,13 @@
 # Guion del diagrama de arquitectura
 
-Qué cajas, grupos y flechas lleva `diagramas/arquitectura.png`, el diagrama de todo el ecosistema que usamos de la P2 a la P5. Se dibuja a mano en draw.io (app.diagrams.net) y se guardan dos archivos:
+Qué cajas, grupos y flechas lleva `diagramas/arquitectura.png`, el diagrama de todo el ecosistema que usamos de la P2 a la P5.
 
-- `diagramas/arquitectura.drawio`, el editable.
-- `diagramas/arquitectura.png`, exportado con **Archivo → Exportar como → PNG**, zoom 200 % y fondo blanco.
+El diagrama final se dibujó como **diagrama de despliegue UML** (dispositivo, sistema operativo, entornos de ejecución, componentes y conexiones con su «protocol»). Lo genera `scripts/diagrama_arquitectura.py`, que con las mismas coordenadas guarda dos archivos:
+
+- `diagramas/arquitectura.png`, para el reporte.
+- `diagramas/arquitectura.drawio`, editable en draw.io (app.diagrams.net).
+
+Para cambiarlo se edita el script y se vuelve a correr (`python scripts/diagrama_arquitectura.py`). Este guion queda como referencia del contenido.
 
 ## 1. Acomodo general
 
@@ -96,12 +100,3 @@ La flecha 5 cruza el borde del rectángulo de Docker. Junto a ella va una nota p
 ## 4. Pie de figura para el reporte
 
 > Figura N. Arquitectura del sistema de Data Mining del equipo, de la P2 a la P5. Los datos entran como CSV, se transforman en PostgreSQL de un esquema a otro (public, dw, olap y ml) y el clúster de Spark los lee por JDBC para calcular correlaciones y entrenar modelos. Los resultados vuelven a PostgreSQL para Metabase y se interpretan con LLM locales. Todo corre en una sola laptop. En naranja, lo que agregó la P5.
-
-## 5. Revisión antes de exportar
-
-- [ ] Están las cuatro columnas y el rectángulo de la laptop.
-- [ ] Están los cuatro esquemas de PostgreSQL, en orden.
-- [ ] El clúster muestra master, dos workers y la barra de MLlib.
-- [ ] Las 16 flechas tienen etiqueta.
-- [ ] Cada caja dice en qué práctica apareció, y hay leyenda de colores.
-- [ ] Se exportaron el `.drawio` y el `.png`.

@@ -89,9 +89,9 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 - [x] Resultados en `evidencias/correlaciones/` y en la tabla `ml.resultados_correlacion` para el dashboard. Validados contra pandas (306 coeficientes, diferencia máxima 0.00005) y contra `corr()` de PostgreSQL (`sql/03_consultas_correlacion.sql`).
 
 ### Arquitectura del sistema de Data Mining
-- [ ] `diagramas/arquitectura.png` con todo el ecosistema usado hasta ahora: los CSV de la Secretaría de Salud, PostgreSQL con sus esquemas (`public`, `dw`, `olap` y `ml`), DBeaver, los scripts de Python, el clúster de Spark en Docker con MLlib, Metabase, Ollama, Drive y GitHub.
-- [ ] Una flecha por flujo de datos, con lo que viaja por ella (JDBC, parquet, API de Metabase, prompt).
-- [x] Guion del diagrama con las cajas, las 16 flechas y el pie de figura: [diagramas/arquitectura_guion.md](diagramas/arquitectura_guion.md). *Falta dibujarlo en draw.io y exportar el `.drawio` y el `.png`.*
+- [x] `diagramas/arquitectura.png` con todo el ecosistema usado hasta ahora: los CSV de la Secretaría de Salud, PostgreSQL con sus esquemas (`public`, `dw`, `olap` y `ml`), DBeaver, los scripts de Python, el clúster de Spark en Docker con MLlib, Metabase, Ollama, Drive y GitHub.
+- [x] Una flecha por flujo de datos, con lo que viaja por ella (JDBC, parquet, API de Metabase, prompt).
+- [x] Guion del diagrama con las cajas, las 16 flechas y el pie de figura: [diagramas/arquitectura_guion.md](diagramas/arquitectura_guion.md). Dibujado como diagrama de despliegue UML con `scripts/diagrama_arquitectura.py`, que genera `arquitectura.png` y `arquitectura.drawio` (editable). Ya está en el Word.
 
 ### Redacción de Persona 1
 - [x] Portada: nombre de la práctica, autores, grupo 5AV1, fecha, profesor y nombre del proyecto. *En `temp/Reporte_Practica05_Equipo3.docx`.*
@@ -186,8 +186,8 @@ El orden es el del «Formato del documento de entrega» del enunciado.
 ### Preguntas guía de las conclusiones
 - [ ] ¿Qué cubo produjo el mejor modelo? (Persona 2)
 - [ ] ¿Qué dimensión fue más útil? (Persona 2)
-- [ ] ¿Qué variables tuvieron mayor correlación? (Persona 1)
-- [ ] ¿Las correlaciones implican causalidad? (Persona 1)
+- [x] ¿Qué variables tuvieron mayor correlación? (Persona 1)
+- [x] ¿Las correlaciones implican causalidad? (Persona 1)
 - [ ] ¿Qué descubrimiento no era visible en la lattice? (Las dos)
 - [ ] ¿Cómo utilizaría este modelo dentro de un sistema de vigilancia epidemiológica? (Persona 2)
 - [ ] ¿Cómo se conectaría este modelo a una LLM? (Persona 2)
@@ -239,9 +239,9 @@ El enunciado pide demostrar cinco cosas en clase.
 
 | Criterio | Peso | Responsable | Listo |
 |---|---|---|---|
-| Selección y justificación del cubo | 10% | Persona 1 | [ ] |
-| Uso de Spark y exploración avanzada | 15% | Persona 1 | [ ] |
-| Correlaciones y análisis estadístico | 15% | Persona 1 | [ ] |
+| Selección y justificación del cubo | 10% | Persona 1 | [x] |
+| Uso de Spark y exploración avanzada | 15% | Persona 1 | [x] |
+| Correlaciones y análisis estadístico | 15% | Persona 1 | [x] |
 | Transformación para Machine Learning | 15% | Persona 2 | [ ] |
 | Entrenamiento del modelo | 15% | Persona 2 | [ ] |
 | Evaluación mediante métricas | 10% | Persona 2 | [ ] |

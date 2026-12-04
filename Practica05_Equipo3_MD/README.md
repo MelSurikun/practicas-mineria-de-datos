@@ -199,6 +199,7 @@ Practica05_Equipo3_MD/
 │   ├── medir_tiempos.ps1         experimento de tiempos con 1 y 2 workers
 │   ├── resumir_tiempos.py        medianas del experimento
 │   ├── graficar_p5.py            mapas de calor y gráfica de tiempos (con el estilo de la P4)
+│   ├── diagrama_arquitectura.py  diagrama de despliegue (PNG y draw.io)
 │   ├── preparacion.py            (pendiente) StringIndexer, OneHotEncoder, VectorAssembler y StandardScaler
 │   ├── entrenar.py               (pendiente) regresión logística, árbol y random forest o GBT
 │   ├── evaluar.py                (pendiente) métricas, matrices de confusión e importancia de variables
@@ -207,7 +208,7 @@ Practica05_Equipo3_MD/
 │   └── llm_modelo.py             (pendiente) interpretación de correlaciones y predicciones con Ollama
 ├── diagramas/
 │   ├── arquitectura_guion.md     cajas, flechas y pie del diagrama de arquitectura
-│   └── arquitectura.drawio y .png  el diagrama dibujado en draw.io
+│   └── arquitectura.png y .drawio  diagrama de despliegue UML (lo genera scripts/diagrama_arquitectura.py)
 ├── evidencias/
 │   ├── verificacion/             salida de correr_p5.sql
 │   ├── spark/                    prueba de conexión y capturas de la Spark UI
