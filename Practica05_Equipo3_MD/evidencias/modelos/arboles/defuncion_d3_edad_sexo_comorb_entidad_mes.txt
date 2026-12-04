@@ -1,0 +1,55 @@
+Árbol de decisión. Objetivo: defuncion. Dataset: d3_edad_sexo_comorb_entidad_mes.
+Umbrales en unidades originales. En una bandera o una columna del one-hot, «<= 0.50» quiere decir «no» y «> 0.50» quiere decir «sí».
+Predict: 1.0 es la clase positiva (con los pesos balanceados).
+
+DecisionTreeClassificationModel: uid=DecisionTreeClassifier_5f52434a29f9, depth=5, numNodes=33, numClasses=2, numFeatures=61
+  If (hipertension <= 0.50)
+   If (grupo_decenal_vector_80-89 <= 0.50)
+    If (grupo_decenal_vector_70-79 <= 0.50)
+     If (grupo_decenal_vector_60-69 <= 0.50)
+      If (grupo_decenal_vector_90-99 <= 0.50)
+       Predict: 0.0
+      Else (grupo_decenal_vector_90-99 > 0.50)
+       Predict: 1.0
+     Else (grupo_decenal_vector_60-69 > 0.50)
+      If (cve_entidad_vector_9 <= 0.50)
+       Predict: 1.0
+      Else (cve_entidad_vector_9 > 0.50)
+       Predict: 0.0
+    Else (grupo_decenal_vector_70-79 > 0.50)
+     Predict: 1.0
+   Else (grupo_decenal_vector_80-89 > 0.50)
+    Predict: 1.0
+  Else (hipertension > 0.50)
+   If (grupo_decenal_vector_40-49 <= 0.50)
+    If (grupo_decenal_vector_50-59 <= 0.50)
+     If (grupo_decenal_vector_30-39 <= 0.50)
+      If (grupo_decenal_vector_20-29 <= 0.50)
+       Predict: 1.0
+      Else (grupo_decenal_vector_20-29 > 0.50)
+       Predict: 0.0
+     Else (grupo_decenal_vector_30-39 > 0.50)
+      If (renal_cronica <= 0.50)
+       Predict: 0.0
+      Else (renal_cronica > 0.50)
+       Predict: 1.0
+    Else (grupo_decenal_vector_50-59 > 0.50)
+     If (renal_cronica <= 0.50)
+      If (diabetes <= 0.50)
+       Predict: 0.0
+      Else (diabetes > 0.50)
+       Predict: 1.0
+     Else (renal_cronica > 0.50)
+      Predict: 1.0
+   Else (grupo_decenal_vector_40-49 > 0.50)
+    If (renal_cronica <= 0.50)
+     If (diabetes <= 0.50)
+      Predict: 0.0
+     Else (diabetes > 0.50)
+      If (anio_mes_vector_2022-02 <= 0.50)
+       Predict: 0.0
+      Else (anio_mes_vector_2022-02 > 0.50)
+       Predict: 1.0
+    Else (renal_cronica > 0.50)
+     Predict: 1.0
+

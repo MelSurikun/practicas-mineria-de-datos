@@ -1,0 +1,9 @@
+objetivo,modelo,d1_edad_sexo,d2_mas_comorbilidades,d3_mas_entidad_y_mes,d4_caso
+defuncion,tasa_del_cubo,0.91229,0.88556,0.79174,
+defuncion,regresion_logistica,0.91177,0.93793,0.94863,0.94649
+defuncion,arbol_decision,0.85873,0.88791,0.88846,0.91125
+defuncion,random_forest,0.90381,0.9322,0.93762,0.93853
+hospitalizacion,tasa_del_cubo,0.81618,0.83884,0.77692,
+hospitalizacion,regresion_logistica,0.81349,0.85074,0.88638,0.85031
+hospitalizacion,arbol_decision,0.77051,0.79025,0.81623,0.84786
+hospitalizacion,random_forest,0.7967,0.84636,0.87119,0.87497

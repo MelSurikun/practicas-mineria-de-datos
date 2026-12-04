@@ -1,0 +1,46 @@
+Árbol de decisión. Objetivo: defuncion. Dataset: d4_caso.
+Umbrales en unidades originales. En una bandera o una columna del one-hot, «<= 0.50» quiere decir «no» y «> 0.50» quiere decir «sí».
+Predict: 1.0 es la clase positiva (con los pesos balanceados).
+
+DecisionTreeClassificationModel: uid=DecisionTreeClassifier_91076a9a953e, depth=5, numNodes=27, numClasses=2, numFeatures=51
+  If (edad_anios <= 54.50)
+   If (renal_cronica <= 0.50)
+    If (diabetes <= 0.50)
+     If (otra_com <= 0.50)
+      If (inmusupr <= 0.50)
+       Predict: 0.0
+      Else (inmusupr > 0.50)
+       Predict: 1.0
+     Else (otra_com > 0.50)
+      Predict: 1.0
+    Else (diabetes > 0.50)
+     If (anio_mes_vector_2022-02 <= 0.50)
+      If (edad_anios <= 51.50)
+       Predict: 0.0
+      Else (edad_anios > 51.50)
+       Predict: 1.0
+     Else (anio_mes_vector_2022-02 > 0.50)
+      Predict: 1.0
+   Else (renal_cronica > 0.50)
+    Predict: 1.0
+  Else (edad_anios > 54.50)
+   If (edad_anios <= 63.50)
+    If (diabetes <= 0.50)
+     If (anio_mes_vector_2022-02 <= 0.50)
+      Predict: 0.0
+     Else (anio_mes_vector_2022-02 > 0.50)
+      If (cve_entidad_vector_9 <= 0.50)
+       Predict: 1.0
+      Else (cve_entidad_vector_9 > 0.50)
+       Predict: 0.0
+    Else (diabetes > 0.50)
+     If (cve_entidad_vector_9 <= 0.50)
+      Predict: 1.0
+     Else (cve_entidad_vector_9 > 0.50)
+      If (anio_mes_vector_2022-02 <= 0.50)
+       Predict: 0.0
+      Else (anio_mes_vector_2022-02 > 0.50)
+       Predict: 1.0
+   Else (edad_anios > 63.50)
+    Predict: 1.0
+

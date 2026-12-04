@@ -1,0 +1,4 @@
+celda_de_entrenamiento,casos_prueba,pct_casos,defunciones,pct_defunciones
+5 casos o más,163130,92.8,1067,53.1
+de 1 a 4 casos,7538,4.3,428,21.3
+sin celda en el entrenamiento,5172,2.9,513,25.5

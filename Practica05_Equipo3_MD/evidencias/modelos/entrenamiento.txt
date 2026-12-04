@@ -1,0 +1,37 @@
+Práctica 05, Equipo 3. Entrenamiento de los modelos
+Fecha: 2026-12-03 22:27:27
+Spark 3.5.3, 2 executors (1 núcleo y 1536m cada uno)
+Pesos: casos de la fila × peso balanceado de su clase. Semilla 42.
+
+Hiperparámetros:
+  regresion_logistica: maxIter=100, regParam=0.001, elasticNetParam=0.0, standardization=False, tol=1e-06, family=binomial
+  arbol_decision: maxDepth=5, maxBins=32, impurity=gini, minWeightFractionPerNode=0.001, seed=42
+  random_forest: numTrees=50, maxDepth=8, maxBins=32, impurity=gini, featureSubsetStrategy=sqrt, subsamplingRate=1.0, minWeightFractionPerNode=0.0005, seed=42
+
+objetivo        dataset                           modelo                   filas columnas  segundos  detalle
+defuncion       d1_edad_sexo                      regresion_logistica         44       12      2.19  iteraciones=24, perdida_final=0.377096, coeficientes=12
+defuncion       d1_edad_sexo                      arbol_decision              44       12      0.96  profundidad=4, nodos=9
+defuncion       d1_edad_sexo                      random_forest               44       12      1.16  arboles=50, nodos_totales=898
+defuncion       d2_edad_sexo_comorb               regresion_logistica      3,755       22      1.03  iteraciones=25, perdida_final=0.322742, coeficientes=22
+defuncion       d2_edad_sexo_comorb               arbol_decision           3,755       22      0.66  profundidad=5, nodos=31
+defuncion       d2_edad_sexo_comorb               random_forest            3,755       22      1.02  arboles=50, nodos_totales=2208
+defuncion       d3_edad_sexo_comorb_entidad_mes   regresion_logistica     42,235       61      1.32  iteraciones=31, perdida_final=0.297012, coeficientes=61
+defuncion       d3_edad_sexo_comorb_entidad_mes   arbol_decision          42,235       61      0.69  profundidad=5, nodos=33
+defuncion       d3_edad_sexo_comorb_entidad_mes   random_forest           42,235       61      3.48  arboles=50, nodos_totales=2652
+defuncion       d4_caso                           regresion_logistica    700,537       51      2.97  iteraciones=28, perdida_final=0.307209, coeficientes=51
+defuncion       d4_caso                           arbol_decision         700,537       51      3.02  profundidad=5, nodos=27
+defuncion       d4_caso                           random_forest          700,537       51     27.74  arboles=50, nodos_totales=3032
+hospitalizacion d1_edad_sexo                      regresion_logistica         44       12      0.59  iteraciones=22, perdida_final=0.510962, coeficientes=12
+hospitalizacion d1_edad_sexo                      arbol_decision              44       12      0.36  profundidad=5, nodos=11
+hospitalizacion d1_edad_sexo                      random_forest               44       12      0.37  arboles=50, nodos_totales=812
+hospitalizacion d2_edad_sexo_comorb               regresion_logistica      4,091       22      0.49  iteraciones=25, perdida_final=0.461607, coeficientes=22
+hospitalizacion d2_edad_sexo_comorb               arbol_decision           4,091       22      0.30  profundidad=5, nodos=27
+hospitalizacion d2_edad_sexo_comorb               random_forest            4,091       22      0.69  arboles=50, nodos_totales=2084
+hospitalizacion d3_edad_sexo_comorb_entidad_mes   regresion_logistica     45,617       61      0.64  iteraciones=34, perdida_final=0.424867, coeficientes=61
+hospitalizacion d3_edad_sexo_comorb_entidad_mes   arbol_decision          45,617       61      0.36  profundidad=5, nodos=37
+hospitalizacion d3_edad_sexo_comorb_entidad_mes   random_forest           45,617       61      2.71  arboles=50, nodos_totales=2846
+hospitalizacion d4_caso                           regresion_logistica    700,537       51      1.82  iteraciones=29, perdida_final=0.481401, coeficientes=51
+hospitalizacion d4_caso                           arbol_decision         700,537       51      1.08  profundidad=5, nodos=25
+hospitalizacion d4_caso                           random_forest          700,537       51     20.88  arboles=50, nodos_totales=2698
+
+Modelos entrenados en esta corrida: 24. Modelos con parámetros guardados: 24.

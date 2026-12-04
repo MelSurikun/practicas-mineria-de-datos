@@ -1,0 +1,29 @@
+{
+ "modelo": "qwen3:8b",
+ "ollama": "0.40.13",
+ "opciones": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 16384,
+  "num_predict": 3000
+ },
+ "parametros": "8.2B",
+ "cuantizacion": "Q4_K_M",
+ "licencia": "                                 Apache License",
+ "corridas": [
+  {
+   "prompt": "01_correlaciones_y_metricas",
+   "tokens_prompt": 5392,
+   "tokens_respuesta": 3000,
+   "fin": "length",
+   "segundos": 243.2
+  },
+  {
+   "prompt": "02_perfiles_y_riesgo",
+   "tokens_prompt": 2452,
+   "tokens_respuesta": 1914,
+   "fin": "stop",
+   "segundos": 127.2
+  }
+ ]
+}

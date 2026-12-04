@@ -1,0 +1,122 @@
+Práctica 05, Equipo 3. Evaluación de los modelos
+Fecha: 2026-12-03 22:28:26
+Spark 3.5.3, 2 executors
+Conjunto de prueba: 175,840 casos confirmados completos (el mismo para todos los modelos).
+Umbral: 0.5 sobre la probabilidad con pesos balanceados (equivale a la tasa base).
+
+== defuncion (tasa observada en la prueba: 1.142 %)
+dataset                           modelo                Accuracy Precision  Recall      F1  AUC ROC  AUC PR marcados %
+ninguno                           siempre_negativo         0.989       n/d   0.000   0.000    0.500     n/d       0.00
+d1_edad_sexo                      tasa_del_cubo            0.850     0.061   0.847   0.114    0.912   0.189      15.84
+d2_edad_sexo_comorb               tasa_del_cubo            0.889     0.076   0.786   0.139    0.886   0.181      11.76
+d3_edad_sexo_comorb_entidad_mes   tasa_del_cubo            0.925     0.069   0.450   0.120    0.792   0.122       7.41
+d1_edad_sexo                      regresion_logistica      0.850     0.061   0.847   0.114    0.912   0.189      15.84
+d1_edad_sexo                      arbol_decision           0.904     0.087   0.781   0.156    0.859   0.177      10.26
+d1_edad_sexo                      random_forest            0.904     0.087   0.782   0.156    0.904   0.155      10.28
+d2_edad_sexo_comorb               regresion_logistica      0.879     0.078   0.878   0.143    0.938   0.210      12.93
+d2_edad_sexo_comorb               arbol_decision           0.893     0.083   0.836   0.151    0.888   0.157      11.50
+d2_edad_sexo_comorb               random_forest            0.859     0.067   0.881   0.125    0.932   0.183      15.01
+d3_edad_sexo_comorb_entidad_mes   regresion_logistica      0.895     0.089   0.882   0.162    0.949   0.238      11.33
+d3_edad_sexo_comorb_entidad_mes   arbol_decision           0.907     0.093   0.824   0.168    0.888   0.158      10.07
+d3_edad_sexo_comorb_entidad_mes   random_forest            0.884     0.079   0.864   0.145    0.938   0.187      12.48
+d4_caso                           regresion_logistica      0.887     0.084   0.887   0.153    0.946   0.235      12.13
+d4_caso                           arbol_decision           0.885     0.080   0.870   0.147    0.911   0.103      12.36
+d4_caso                           random_forest            0.873     0.075   0.893   0.138    0.939   0.182      13.62
+Mejor AUC ROC: regresion_logistica con d3_edad_sexo_comorb_entidad_mes (0.9486).
+Importancia por dimensión del mejor modelo: edad 0.412, sexo 0.044, comorbilidad 0.152, espacio 0.249, tiempo 0.143
+
+== hospitalizacion (tasa observada en la prueba: 3.322 %)
+dataset                           modelo                Accuracy Precision  Recall      F1  AUC ROC  AUC PR marcados %
+ninguno                           siempre_negativo         0.967       n/d   0.000   0.000    0.500     n/d       0.00
+d1_edad_sexo                      tasa_del_cubo            0.825     0.123   0.695   0.208    0.816   0.260      18.81
+d2_edad_sexo_comorb               tasa_del_cubo            0.838     0.136   0.722   0.229    0.839   0.320      17.66
+d3_edad_sexo_comorb_entidad_mes   tasa_del_cubo            0.869     0.120   0.464   0.191    0.777   0.211      12.86
+d1_edad_sexo                      regresion_logistica      0.825     0.123   0.695   0.208    0.813   0.260      18.81
+d1_edad_sexo                      arbol_decision           0.876     0.157   0.626   0.251    0.771   0.261      13.23
+d1_edad_sexo                      random_forest            0.876     0.157   0.626   0.251    0.797   0.238      13.26
+d2_edad_sexo_comorb               regresion_logistica      0.844     0.144   0.747   0.241    0.851   0.339      17.24
+d2_edad_sexo_comorb               arbol_decision           0.862     0.149   0.664   0.243    0.790   0.234      14.85
+d2_edad_sexo_comorb               random_forest            0.818     0.128   0.770   0.219    0.846   0.302      20.02
+d3_edad_sexo_comorb_entidad_mes   regresion_logistica      0.852     0.154   0.770   0.256    0.886   0.375      16.63
+d3_edad_sexo_comorb_entidad_mes   arbol_decision           0.887     0.168   0.607   0.263    0.816   0.234      12.00
+d3_edad_sexo_comorb_entidad_mes   random_forest            0.846     0.146   0.750   0.245    0.871   0.304      17.02
+d4_caso                           regresion_logistica      0.816     0.122   0.738   0.210    0.850   0.321      20.03
+d4_caso                           arbol_decision           0.850     0.147   0.729   0.244    0.848   0.217      16.50
+d4_caso                           random_forest            0.856     0.153   0.739   0.254    0.875   0.320      15.99
+Mejor AUC ROC: regresion_logistica con d3_edad_sexo_comorb_entidad_mes (0.8864).
+Importancia por dimensión del mejor modelo: edad 0.359, sexo 0.023, comorbilidad 0.182, espacio 0.293, tiempo 0.142
+
+Validación del AUC de Spark contra numpy (rangos): diferencia máxima 4.83e-05 en 24 modelos.
+
+Perfiles de ejemplo con el mejor modelo de cada objetivo (riesgo corregido por los pesos):
+  defuncion       P1 mujer de 34 años, ninguna, CIUDAD DE MÉXICO: 0.018 % (casos parecidos en la prueba: 20153, tasa 0.04 %)
+  defuncion       P2 hombre de 58 años, diabetes, obesidad, NUEVO LEÓN: 4.785 % (casos parecidos en la prueba: 47, tasa 2.13 %)
+  defuncion       P3 mujer de 71 años, hipertension, MÉXICO: 4.807 % (casos parecidos en la prueba: 347, tasa 5.48 %)
+  defuncion       P4 hombre de 80 años, diabetes, hipertension, renal_cronica, JALISCO: 90.782 % (casos parecidos en la prueba: 13, tasa 38.46 %)
+  defuncion       P5 hombre de 6 años, asma, PUEBLA: 0.216 % (casos parecidos en la prueba: 45, tasa 0.00 %)
+  hospitalizacion P1 mujer de 34 años, ninguna, CIUDAD DE MÉXICO: 0.178 % (casos parecidos en la prueba: 20153, tasa 0.83 %)
+  hospitalizacion P2 hombre de 58 años, diabetes, obesidad, NUEVO LEÓN: 12.457 % (casos parecidos en la prueba: 47, tasa 8.51 %)
+  hospitalizacion P3 mujer de 71 años, hipertension, MÉXICO: 13.61 % (casos parecidos en la prueba: 347, tasa 14.70 %)
+  hospitalizacion P4 hombre de 80 años, diabetes, hipertension, renal_cronica, JALISCO: 97.151 % (casos parecidos en la prueba: 13, tasa 61.54 %)
+  hospitalizacion P5 hombre de 6 años, asma, PUEBLA: 5.194 % (casos parecidos en la prueba: 45, tasa 8.89 %)
+
+Tiempos (segundos):
+  lectura_prueba todos todos todos: 3.26
+  tasa_base defuncion todos todos: 0.284
+  tasa_del_cubo defuncion d1_edad_sexo todos: 2.014
+  tasa_del_cubo defuncion d2_edad_sexo_comorb todos: 1.42
+  tasa_del_cubo defuncion d3_edad_sexo_comorb_entidad_mes todos: 1.311
+  prediccion_y_metricas defuncion d1_edad_sexo regresion_logistica: 3.841
+  riesgo_por_celda defuncion d1_edad_sexo regresion_logistica: 0.268
+  prediccion_y_metricas defuncion d1_edad_sexo arbol_decision: 1.638
+  riesgo_por_celda defuncion d1_edad_sexo arbol_decision: 0.103
+  prediccion_y_metricas defuncion d1_edad_sexo random_forest: 2.036
+  riesgo_por_celda defuncion d1_edad_sexo random_forest: 0.145
+  prediccion_y_metricas defuncion d2_edad_sexo_comorb regresion_logistica: 1.36
+  riesgo_por_celda defuncion d2_edad_sexo_comorb regresion_logistica: 0.107
+  prediccion_y_metricas defuncion d2_edad_sexo_comorb arbol_decision: 1.214
+  riesgo_por_celda defuncion d2_edad_sexo_comorb arbol_decision: 0.101
+  prediccion_y_metricas defuncion d2_edad_sexo_comorb random_forest: 2.041
+  riesgo_por_celda defuncion d2_edad_sexo_comorb random_forest: 0.116
+  prediccion_y_metricas defuncion d3_edad_sexo_comorb_entidad_mes regresion_logistica: 1.501
+  riesgo_por_celda defuncion d3_edad_sexo_comorb_entidad_mes regresion_logistica: 0.091
+  prediccion_y_metricas defuncion d3_edad_sexo_comorb_entidad_mes arbol_decision: 1.272
+  riesgo_por_celda defuncion d3_edad_sexo_comorb_entidad_mes arbol_decision: 0.101
+  prediccion_y_metricas defuncion d3_edad_sexo_comorb_entidad_mes random_forest: 1.914
+  riesgo_por_celda defuncion d3_edad_sexo_comorb_entidad_mes random_forest: 0.104
+  prediccion_y_metricas defuncion d4_caso regresion_logistica: 1.523
+  riesgo_por_celda defuncion d4_caso regresion_logistica: 0.089
+  prediccion_y_metricas defuncion d4_caso arbol_decision: 1.153
+  riesgo_por_celda defuncion d4_caso arbol_decision: 0.082
+  prediccion_y_metricas defuncion d4_caso random_forest: 1.887
+  riesgo_por_celda defuncion d4_caso random_forest: 0.095
+  tasa_base hospitalizacion todos todos: 0.086
+  tasa_del_cubo hospitalizacion d1_edad_sexo todos: 0.827
+  tasa_del_cubo hospitalizacion d2_edad_sexo_comorb todos: 0.885
+  tasa_del_cubo hospitalizacion d3_edad_sexo_comorb_entidad_mes todos: 0.951
+  prediccion_y_metricas hospitalizacion d1_edad_sexo regresion_logistica: 1.081
+  riesgo_por_celda hospitalizacion d1_edad_sexo regresion_logistica: 0.085
+  prediccion_y_metricas hospitalizacion d1_edad_sexo arbol_decision: 1.195
+  riesgo_por_celda hospitalizacion d1_edad_sexo arbol_decision: 0.083
+  prediccion_y_metricas hospitalizacion d1_edad_sexo random_forest: 1.409
+  riesgo_por_celda hospitalizacion d1_edad_sexo random_forest: 0.093
+  prediccion_y_metricas hospitalizacion d2_edad_sexo_comorb regresion_logistica: 1.178
+  riesgo_por_celda hospitalizacion d2_edad_sexo_comorb regresion_logistica: 0.076
+  prediccion_y_metricas hospitalizacion d2_edad_sexo_comorb arbol_decision: 0.998
+  riesgo_por_celda hospitalizacion d2_edad_sexo_comorb arbol_decision: 0.088
+  prediccion_y_metricas hospitalizacion d2_edad_sexo_comorb random_forest: 1.646
+  riesgo_por_celda hospitalizacion d2_edad_sexo_comorb random_forest: 0.097
+  prediccion_y_metricas hospitalizacion d3_edad_sexo_comorb_entidad_mes regresion_logistica: 1.248
+  riesgo_por_celda hospitalizacion d3_edad_sexo_comorb_entidad_mes regresion_logistica: 0.07
+  prediccion_y_metricas hospitalizacion d3_edad_sexo_comorb_entidad_mes arbol_decision: 1.063
+  riesgo_por_celda hospitalizacion d3_edad_sexo_comorb_entidad_mes arbol_decision: 0.072
+  prediccion_y_metricas hospitalizacion d3_edad_sexo_comorb_entidad_mes random_forest: 1.698
+  riesgo_por_celda hospitalizacion d3_edad_sexo_comorb_entidad_mes random_forest: 0.089
+  prediccion_y_metricas hospitalizacion d4_caso regresion_logistica: 1.388
+  riesgo_por_celda hospitalizacion d4_caso regresion_logistica: 0.092
+  prediccion_y_metricas hospitalizacion d4_caso arbol_decision: 1.076
+  riesgo_por_celda hospitalizacion d4_caso arbol_decision: 0.077
+  prediccion_y_metricas hospitalizacion d4_caso random_forest: 1.64
+  riesgo_por_celda hospitalizacion d4_caso random_forest: 0.083
+  perfiles todos todos todos: 2.049
+  escritura_tablas todos todos todos: 1.049

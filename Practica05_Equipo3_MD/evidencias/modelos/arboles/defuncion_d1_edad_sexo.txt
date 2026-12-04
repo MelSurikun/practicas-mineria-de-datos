@@ -1,0 +1,19 @@
+Árbol de decisión. Objetivo: defuncion. Dataset: d1_edad_sexo.
+Umbrales en unidades originales. En una bandera o una columna del one-hot, «<= 0.50» quiere decir «no» y «> 0.50» quiere decir «sí».
+Predict: 1.0 es la clase positiva (con los pesos balanceados).
+
+DecisionTreeClassificationModel: uid=DecisionTreeClassifier_09bb0d5729c7, depth=4, numNodes=9, numClasses=2, numFeatures=12
+  If (grupo_decenal_vector_80-89 <= 0.50)
+   If (grupo_decenal_vector_70-79 <= 0.50)
+    If (grupo_decenal_vector_60-69 <= 0.50)
+     If (grupo_decenal_vector_90-99 <= 0.50)
+      Predict: 0.0
+     Else (grupo_decenal_vector_90-99 > 0.50)
+      Predict: 1.0
+    Else (grupo_decenal_vector_60-69 > 0.50)
+     Predict: 1.0
+   Else (grupo_decenal_vector_70-79 > 0.50)
+    Predict: 1.0
+  Else (grupo_decenal_vector_80-89 > 0.50)
+   Predict: 1.0
+

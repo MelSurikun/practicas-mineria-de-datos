@@ -1,0 +1,29 @@
+{
+ "modelo": "mistral-nemo:12b",
+ "ollama": "0.40.13",
+ "opciones": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 16384,
+  "num_predict": 3000
+ },
+ "parametros": "12.2B",
+ "cuantizacion": "Q4_0",
+ "licencia": "                                 Apache License",
+ "corridas": [
+  {
+   "prompt": "01_correlaciones_y_metricas",
+   "tokens_prompt": 5340,
+   "tokens_respuesta": 1327,
+   "fin": "stop",
+   "segundos": 172.0
+  },
+  {
+   "prompt": "02_perfiles_y_riesgo",
+   "tokens_prompt": 2343,
+   "tokens_respuesta": 729,
+   "fin": "stop",
+   "segundos": 80.3
+  }
+ ]
+}

@@ -1,0 +1,15 @@
+fecha,script,executors,dataset,etapa,segundos
+2026-12-03 21:35:16,preparacion,2,todos,lectura_parquet,4.175
+2026-12-03 21:35:16,preparacion,2,d1_edad_sexo,ajuste_pipeline,2.819
+2026-12-03 21:35:16,preparacion,2,d1_edad_sexo,transformacion_entrenamiento,0.133
+2026-12-03 21:35:16,preparacion,2,d2_edad_sexo_comorb,ajuste_pipeline,1.23
+2026-12-03 21:35:16,preparacion,2,d2_edad_sexo_comorb,transformacion_entrenamiento,0.078
+2026-12-03 21:35:16,preparacion,2,d3_edad_sexo_comorb_entidad_mes,ajuste_pipeline,1.461
+2026-12-03 21:35:16,preparacion,2,d3_edad_sexo_comorb_entidad_mes,transformacion_entrenamiento,0.075
+2026-12-03 21:35:16,preparacion,2,d4_caso,ajuste_pipeline,1.211
+2026-12-03 21:35:16,preparacion,2,d4_caso,transformacion_entrenamiento,0.067
+2026-12-03 22:25:30,preparacion,2,todos,lectura_parquet,5.106
+2026-12-03 22:25:30,preparacion,2,d1_edad_sexo,ajuste_pipeline,4.124
+2026-12-03 22:25:30,preparacion,2,d2_edad_sexo_comorb,ajuste_pipeline,2.194
+2026-12-03 22:25:30,preparacion,2,d3_edad_sexo_comorb_entidad_mes,ajuste_pipeline,3.107
+2026-12-03 22:25:30,preparacion,2,d4_caso,ajuste_pipeline,2.665

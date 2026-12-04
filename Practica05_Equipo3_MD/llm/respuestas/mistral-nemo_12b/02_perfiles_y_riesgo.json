@@ -1,0 +1,17 @@
+{
+ "model": "mistral-nemo:12b",
+ "created_at": "2026-12-04T04:11:54.027637Z",
+ "message": {
+  "role": "assistant",
+  "content": "1. Perfil P1: El perfil P1 es un paciente de 34 años, mujer, sin comorbilidades, residente en la Ciudad de México que presentó síntomas en enero de 2022. El modelo estima un riesgo bajo de defunción (0.02%) y hospitalización (0.18%), lo que significa que es poco probable que este paciente requiera atención hospitalaria o fallezca debido a la COVID-19. Sin embargo, es importante recordar que cualquier persona puede contraer la enfermedad y desarrollar complicaciones graves, por lo que se deben tomar medidas preventivas como el uso de cubrebocas y el distanciamiento social.\n2. Perfil P2: El perfil P2 es un paciente de 58 años, hombre, con diabetes y obesidad, residente en Nuevo León que presentó síntomas en febrero de 2022. El modelo estima un riesgo alto de defunción (4.79%) y hospitalización (12.46%), lo que significa que este paciente tiene un alto riesgo de desarrollar complicaciones graves debido a la COVID-19. Es importante que este paciente reciba atención médica inmediata si presenta síntomas para reducir el riesgo de complicaciones.\n3. Perfil P3: El perfil P3 es un paciente de 71 años, mujer, con hipertensión, residente en el estado de México que presentó síntomas en enero de 2022. El modelo estima un riesgo alto de defunción (4.81%) y hospitalización (13.61%), lo que significa que este paciente tiene un alto riesgo de desarrollar complicaciones graves debido a la COVID-19. Es importante que este paciente reciba atención médica inmediata si presenta síntomas para reducir el riesgo de complicaciones.\n4. Perfil P4: El perfil P4 es un paciente de 80 años, hombre, con diabetes, hipertensión y enfermedad renal crónica, residente en Jalisco que presentó síntomas en enero de 2023. El modelo estima un riesgo muy alto de defunción (90.78%) y hospitalización (97.15%), lo que significa que este paciente tiene un muy alto riesgo de desarrollar complicaciones graves debido a la COVID-19. Es importante que este paciente reciba atención médica inmediata si presenta síntomas para reducir el riesgo de complicaciones.\n5. Perfil P5: El perfil P5 es un paciente de 6 años, hombre, con asma, residente en Puebla que presentó síntomas en enero de 2022. El modelo estima un riesgo bajo de defunción (0.22%) y hospitalización (5.19%), lo que significa que es poco probable que este paciente requiera atención hospitalaria o fallezca debido a la COVID-19. Sin embargo, es importante recordar que cualquier persona puede contraer la enfermedad y desarrollar complicaciones graves, por lo que se deben tomar medidas preventivas como el uso de cubrebocas y el distanciamiento social.\n2. Para el perfil P1, el riesgo estimado de defunción es bajo (0.02%) y coincide con la tasa observada en los casos parecidos de la prueba (0.21%). Sin embargo, el riesgo estimado de hospitalización es bajo (0.18%) pero la tasa observada en los casos parecidos de la prueba es algo más alta (1.78%). Es posible que el modelo no haya captado adecuadamente la"
+ },
+ "done": true,
+ "done_reason": "stop",
+ "total_duration": 80230878416,
+ "load_duration": 15792208,
+ "prompt_eval_count": 2343,
+ "prompt_eval_cached_count": 612,
+ "prompt_eval_duration": 21166921000,
+ "eval_count": 729,
+ "eval_duration": 58656963000
+}

@@ -1,0 +1,29 @@
+{
+ "modelo": "granite4.2:8b",
+ "ollama": "0.40.13",
+ "opciones": {
+  "temperature": 0,
+  "seed": 42,
+  "num_ctx": 16384,
+  "num_predict": 3000
+ },
+ "parametros": "8.8B",
+ "cuantizacion": "Q4_K_M",
+ "licencia": "",
+ "corridas": [
+  {
+   "prompt": "01_correlaciones_y_metricas",
+   "tokens_prompt": 4641,
+   "tokens_respuesta": 3000,
+   "fin": "length",
+   "segundos": 273.8
+  },
+  {
+   "prompt": "02_perfiles_y_riesgo",
+   "tokens_prompt": 2328,
+   "tokens_respuesta": 3000,
+   "fin": "length",
+   "segundos": 230.0
+  }
+ ]
+}
