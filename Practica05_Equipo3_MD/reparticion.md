@@ -100,7 +100,7 @@ Antes de pegar una sección en el Google Doc, se busca en el texto `—`, `–`,
 - [x] Exploración estadística y análisis de correlación, con la tabla de tiempos de Spark. *En `temp/Reporte_Practica05_Equipo3.docx`.*
 - [x] Arquitectura del sistema de Data Mining. *En `temp/Reporte_Practica05_Equipo3.docx`.*
 - [x] Anexos: scripts completos, SQL, salidas de Spark y evidencias de ejecución. *En `temp/Reporte_Practica05_Equipo3.docx`.*
-- [ ] Integración del documento en Drive. *Las secciones de Persona 1 ya están en el Word. En amarillo quedan los lugares de las secciones de Persona 2.*
+- [x] Integración del documento en Drive. *El reporte completo está en Drive con fecha del 6 de diciembre de 2026, con las secciones de las dos personas y los anexos A a G.*
 
 ---
 
@@ -120,48 +120,48 @@ Antes de empezar, Persona 2 lee estos avisos. Salen de los pasos 1 a 3 y cambian
 - **Los casos incompletos (0.64 %) se excluyeron y tenían más letalidad** (2.0 % contra 1.12 %). Va en las limitaciones.
 
 ### Mientras Persona 1 monta el clúster
-- [ ] Instalar Docker Desktop y levantar el mismo `docker-compose.yml` en cuanto exista.
-- [ ] Revisar que Metabase de la P4 sigue conectado a `covid20a23sedi`.
-- [ ] Escribir el pipeline contra una muestra chica (por ejemplo, 50,000 confirmados exportados a CSV desde DBeaver). Cuando estén los parquet de `datos/`, solo cambia la ruta.
+- [x] Instalar Docker Desktop y levantar el mismo `docker-compose.yml` en cuanto exista. *Los modelos se entrenaron en ese clúster, con 2 workers.*
+- [x] Revisar que Metabase de la P4 sigue conectado a `covid20a23sedi`. *El dashboard de la P5 usa la conexión «COVID P4» con el usuario `metabase_lector`.*
+- [ ] Escribir el pipeline contra una muestra chica (por ejemplo, 50,000 confirmados exportados a CSV desde DBeaver). Cuando estén los parquet de `datos/`, solo cambia la ruta. *Ya no aplica: el pipeline final corre sobre los parquet de `datos/`.*
 
 ### Paso 4. Transformación para Machine Learning (15%)
-- [ ] `scripts/preparacion.py`: un `Pipeline` de Spark con `StringIndexer` (sexo, entidad, mes, grupo de edad), `OneHotEncoder`, `VectorAssembler` y `StandardScaler`.
-- [ ] El pipeline se ajusta **solo** con el conjunto de entrenamiento y después se aplica a prueba.
-- [ ] Explicar para qué sirve cada etapa y mostrar cómo queda una fila antes y después.
-- [ ] Explicar qué modelos necesitan escalamiento (regresión logística) y cuáles no (árboles).
+- [x] `scripts/preparacion.py`: un `Pipeline` de Spark con `StringIndexer` (grupo de edad, entidad y mes), `OneHotEncoder`, `VectorAssembler` y `StandardScaler`. *El sexo ya viene como bandera 0/1, así que entra directo al VectorAssembler.*
+- [x] El pipeline se ajusta **solo** con el conjunto de entrenamiento (700,537 casos) y después se aplica a prueba.
+- [x] Explicar para qué sirve cada etapa y mostrar cómo queda una fila antes y después. *En `evidencias/modelos/preparacion.txt`.*
+- [x] Explicar qué modelos necesitan escalamiento (regresión logística) y cuáles no (árboles). *En `evidencias/modelos/preparacion.txt` y en el reporte.*
 
 ### Paso 5. Entrenamiento (15%)
-- [ ] `scripts/entrenar.py`: regresión logística, árbol de decisión (el método que propusimos en la P1) y random forest o GBT.
-- [ ] Los dos objetivos y cada dataset de cubo. Los datasets agregados entrenan con el conteo de la celda como peso (`weightCol`).
-- [ ] Manejo del desbalance con pesos por clase. En defunción solo el 1.126% de los confirmados es positivo.
-- [ ] Tiempo de entrenamiento de cada modelo en el clúster.
-- [ ] Modelos guardados en `datos/modelos/` (no se suben) y sus parámetros en `evidencias/modelos/`.
+- [x] `scripts/entrenar.py`: regresión logística, árbol de decisión (el método que propusimos en la P1) y random forest con 50 árboles. No se probó GBT.
+- [x] Los dos objetivos y cada dataset de cubo: 3 modelos × 2 objetivos × 4 datasets = 24 modelos. Los datasets agregados entrenan con el conteo de la celda como peso (`weightCol`).
+- [x] Manejo del desbalance con pesos por clase. En defunción, un positivo pesa 44.84 y un negativo 0.506 (`evidencias/modelos/parametros.csv`).
+- [x] Tiempo de entrenamiento de cada modelo en el clúster (`evidencias/modelos/tiempos_entrenamiento.csv`).
+- [x] Modelos guardados en `datos/modelos/` (no se suben) y sus parámetros en `evidencias/modelos/`. Las reglas de cada árbol están en `evidencias/modelos/arboles/`.
 
 ### Paso 6. Testing y métricas (10%)
-- [ ] `scripts/evaluar.py`: Accuracy, Precision, Recall, F1 y AUC de cada modelo sobre el **mismo** conjunto de prueba.
-- [ ] Matriz de confusión de cada modelo.
-- [ ] Línea base «siempre negativo», para mostrar por qué el Accuracy engaña con clases desbalanceadas.
-- [ ] Importancia de variables (árboles) y coeficientes (regresión logística), sumados por dimensión: edad, comorbilidad, espacio, tiempo y sexo.
-- [ ] Resultados en `evidencias/modelos/` y en las tablas `ml.metricas_modelo` y `ml.riesgo_por_celda` para el dashboard.
+- [x] `scripts/evaluar.py`: Accuracy, Precision, Recall, F1, especificidad, AUC ROC y AUC PR de cada modelo sobre los **mismos** 175,840 casos de prueba.
+- [x] Matriz de confusión de cada modelo (`evidencias/modelos/matrices_confusion.csv`).
+- [x] Línea base «siempre negativo», para mostrar por qué el Accuracy engaña con clases desbalanceadas. *Tiene el mejor Accuracy en defunción (0.989) y Recall de 0. Se agregó otra línea base: la tasa de la celda del cubo, sin modelo.*
+- [x] Importancia de variables (árboles) y coeficientes (regresión logística), sumados por dimensión: edad, comorbilidad, espacio, tiempo y sexo.
+- [x] Resultados en `evidencias/modelos/` y en las tablas `ml.metricas_modelo` y `ml.riesgo_por_celda` para el dashboard. Validados con PostgreSQL en `sql/04_consultas_modelos.sql` (100 comprobaciones en OK).
 
 ### Interpretación y discusión (10%)
-- [ ] `evidencias/modelos/hallazgos.md`: qué cubo dio el mejor modelo, qué dimensión fue más útil y qué apareció que no se veía en la lattice.
-- [ ] Separar lo observado de la hipótesis, igual que en los hallazgos de la P4.
-- [ ] Limitaciones: muestras de origen desconocido, siete meses de datos, sin población de referencia, sin vacunación y sin motivo de ingreso.
+- [x] `evidencias/modelos/hallazgos.md`: qué cubo dio el mejor modelo, qué dimensión fue más útil y qué apareció que no se veía en la lattice. *El mejor es la regresión logística con D3 en los dos objetivos (AUC ROC de 0.949 y 0.886). La dimensión más útil es la edad.*
+- [x] Separar lo observado de la hipótesis, igual que en los hallazgos de la P4.
+- [x] Limitaciones: muestras de origen desconocido, siete meses de datos, sin población de referencia, sin vacunación y sin motivo de ingreso.
 
 ### Paso 7. Dashboard e integración con LLM (5%)
-- [ ] Dashboard «P5 ML COVID» en Metabase, adaptando [metabase_dashboard.py](../Practica04_Equipo3_MD/scripts/metabase_dashboard.py) de la P4.
-- [ ] Tarjetas: indicadores generales (casos, confirmados, letalidad), matriz de correlación, métricas de los modelos, matriz de confusión, importancia por dimensión y riesgo estimado por grupo de edad y comorbilidad.
-- [ ] Filtros: objetivo, modelo, dataset y entidad.
-- [ ] Capturas con fecha en `evidencias/metabase/` y una explicación breve del propósito de cada tarjeta.
-- [ ] `scripts/llm_modelo.py`, con Ollama y los mismos modelos y opciones que [llm_cubos.py](../Practica04_Equipo3_MD/scripts/llm_cubos.py) de la P4: el LLM recibe la tabla de correlaciones y las métricas y propone una interpretación. En un segundo caso recibe un perfil y la probabilidad que dio el modelo, y la explica en lenguaje simple.
-- [ ] Prompts en `llm/prompts/`, respuestas completas en `llm/respuestas/` y `llm/evaluacion.md` con lo que inventó y lo que sí sirve.
+- [x] Dashboard «P5 ML COVID» en Metabase, adaptando [metabase_dashboard.py](../Practica04_Equipo3_MD/scripts/metabase_dashboard.py) de la P4.
+- [x] Tarjetas: indicadores generales (casos, confirmados, letalidad), matriz de correlación, métricas de los modelos, matriz de confusión, importancia por dimensión y riesgo estimado por grupo de edad y comorbilidad. *13 tarjetas con las 11 preguntas de `sql/metabase/`.*
+- [x] Filtros: objetivo, modelo, dataset y entidad. *Y un quinto: la población de las correlaciones.*
+- [x] Capturas con fecha en `evidencias/metabase/` y una explicación breve del propósito de cada tarjeta. *14 capturas del 3 de diciembre de 2026.*
+- [x] `scripts/llm_modelo.py`, con Ollama y los mismos modelos y opciones que [llm_cubos.py](../Practica04_Equipo3_MD/scripts/llm_cubos.py) de la P4: el LLM recibe la tabla de correlaciones y las métricas y propone una interpretación. En un segundo caso recibe un perfil y la probabilidad que dio el modelo, y la explica en lenguaje simple. *Con qwen3:8b, mistral-nemo:12b y granite4.2:8b.*
+- [x] Prompts en `llm/prompts/`, respuestas completas en `llm/respuestas/` y `llm/evaluacion.md` con lo que inventó y lo que sí sirve.
 
 ### Redacción de Persona 2
-- [ ] Construcción del modelo y preparación de datos para Machine Learning.
-- [ ] Reporte de resultados y evaluación del modelo.
-- [ ] Dashboard e integración con LLM.
-- [ ] Conclusiones, con aportes de Persona 1 en las preguntas sobre correlaciones y arquitectura.
+- [x] Construcción del modelo y preparación de datos para Machine Learning.
+- [x] Reporte de resultados y evaluación del modelo.
+- [x] Dashboard e integración con LLM.
+- [x] Conclusiones, con aportes de Persona 1 en las preguntas sobre correlaciones y arquitectura.
 
 ---
 
@@ -184,13 +184,13 @@ El orden es el del «Formato del documento de entrega» del enunciado.
 | Anexos e integración | Persona 1 |
 
 ### Preguntas guía de las conclusiones
-- [ ] ¿Qué cubo produjo el mejor modelo? (Persona 2)
-- [ ] ¿Qué dimensión fue más útil? (Persona 2)
+- [x] ¿Qué cubo produjo el mejor modelo? (Persona 2)
+- [x] ¿Qué dimensión fue más útil? (Persona 2)
 - [x] ¿Qué variables tuvieron mayor correlación? (Persona 1)
 - [x] ¿Las correlaciones implican causalidad? (Persona 1)
-- [ ] ¿Qué descubrimiento no era visible en la lattice? (Las dos)
-- [ ] ¿Cómo utilizaría este modelo dentro de un sistema de vigilancia epidemiológica? (Persona 2)
-- [ ] ¿Cómo se conectaría este modelo a una LLM? (Persona 2)
+- [x] ¿Qué descubrimiento no era visible en la lattice? (Las dos)
+- [x] ¿Cómo utilizaría este modelo dentro de un sistema de vigilancia epidemiológica? (Persona 2)
+- [x] ¿Cómo se conectaría este modelo a una LLM? (Persona 2)
 
 ---
 
@@ -231,7 +231,7 @@ El enunciado pide demostrar cinco cosas en clase.
 - [ ] Entrenamiento del modelo: correr `entrenar.py` con un dataset chico o mostrar su salida guardada. (Persona 2)
 - [ ] Dashboard funcionando o, si falla, capturas recientes con fecha. (Persona 2)
 - [ ] Integración con LLM: correr un prompt en vivo o mostrar las respuestas guardadas. (Persona 2)
-- [ ] Tener a la mano la ruta del repositorio y de las evidencias, y una copia en `entregables_profesor/`. (Las dos)
+- [x] Tener a la mano la ruta del repositorio y de las evidencias, y una copia en `entregables_profesor/`. (Las dos) *Copia armada el 6 de diciembre de 2026, con su propio README.*
 
 ---
 
@@ -242,10 +242,10 @@ El enunciado pide demostrar cinco cosas en clase.
 | Selección y justificación del cubo | 10% | Persona 1 | [x] |
 | Uso de Spark y exploración avanzada | 15% | Persona 1 | [x] |
 | Correlaciones y análisis estadístico | 15% | Persona 1 | [x] |
-| Transformación para Machine Learning | 15% | Persona 2 | [ ] |
-| Entrenamiento del modelo | 15% | Persona 2 | [ ] |
-| Evaluación mediante métricas | 10% | Persona 2 | [ ] |
-| Interpretación y discusión | 10% | Persona 2 | [ ] |
-| Dashboard e integración con LLM | 5% | Persona 2 | [ ] |
-| Redacción y evidencias | 5% | Las dos | [ ] |
+| Transformación para Machine Learning | 15% | Persona 2 | [x] |
+| Entrenamiento del modelo | 15% | Persona 2 | [x] |
+| Evaluación mediante métricas | 10% | Persona 2 | [x] |
+| Interpretación y discusión | 10% | Persona 2 | [x] |
+| Dashboard e integración con LLM | 5% | Persona 2 | [x] |
+| Redacción y evidencias | 5% | Las dos | [x] |
 | **Total** | **100%** | | |

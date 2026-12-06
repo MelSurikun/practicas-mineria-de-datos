@@ -3,7 +3,7 @@
 
 Esta carpeta guarda el trabajo de la Práctica 5. La repartición entre las dos personas está en [reparticion.md](reparticion.md). El reporte no se sube al repositorio. Solo se pone en Drive, igual que en la P2, la P3 y la P4.
 
-Versión del 3 de diciembre de 2026. **La parte de Persona 1 está terminada**: clúster de Spark, esquema `ml`, datasets a partir de cubos, exploración, correlaciones con sus tiempos y guion del diagrama de arquitectura. Falta la parte de Persona 2 (transformación, entrenamiento, evaluación, dashboard y LLM). El avance de cada casilla está en [reparticion.md](reparticion.md).
+Versión del 6 de diciembre de 2026. **La práctica está terminada.** Persona 1 hizo el clúster de Spark, el esquema `ml`, los datasets a partir de cubos, la exploración, las correlaciones con sus tiempos y el diagrama de arquitectura. Persona 2 hizo la transformación, el entrenamiento de 24 modelos, la evaluación, el dashboard «P5 ML COVID» y la interpretación con LLM. El reporte está en Drive con fecha del 6 de diciembre de 2026, y los anexos para el profesor están reunidos en `entregables_profesor/` (sección 7). El avance de cada casilla está en [reparticion.md](reparticion.md).
 
 Para instalar todo y prender el clúster desde cero: [guias/guia_instalacion.md](guias/guia_instalacion.md).
 
@@ -69,13 +69,15 @@ Lo que sigue son ideas para guiar el trabajo. Son hipótesis y no conclusiones. 
 - **La entidad pesará más para la hospitalización que para la defunción.** En la P4, la Ciudad de México tuvo muchos casos y poca hospitalización. Eso parece venir de cómo se atiende y se registra, no de la gravedad.
 - **Los cubos agregados darán modelos casi tan buenos como los casos individuales.** Si las variables son pocas y categóricas, la celda del cubo guarda toda la información que el modelo necesita.
 
-### Lo que ya se vio (3 de diciembre de 2026)
+### Lo que se encontró
 
-Con la exploración y las correlaciones (detalle en [interpretacion_revisada.md](evidencias/correlaciones/interpretacion_revisada.md)):
+Con la exploración y las correlaciones ([interpretacion_revisada.md](evidencias/correlaciones/interpretacion_revisada.md)) y con los modelos ([hallazgos.md](evidencias/modelos/hallazgos.md)):
 
-- **Primera hipótesis: se cumple en parte.** La edad es el antecedente más asociado con la defunción (r = 0.20 nacional y 0.26 en 60 y más). Para la hospitalización, el número de comorbilidades (r = 0.24) queda un poco arriba de la edad (r = 0.22).
-- **Segunda hipótesis: se cumple en la parte de las correlaciones.** La enfermedad renal crónica tiene r = 0.15 con la defunción, pero quien la tiene fallece 19.6 veces más. Falta ver si ayuda al modelo (Persona 2).
-- **Tercera, cuarta y quinta hipótesis:** se responden con los modelos de Persona 2.
+- **Primera hipótesis: se cumple en parte.** La edad es el antecedente más asociado con la defunción (r = 0.20 nacional y 0.26 en 60 y más). Para la hospitalización, el número de comorbilidades (r = 0.24) queda un poco arriba de la edad (r = 0.22). En los modelos, la edad es la dimensión de más peso en los dos objetivos.
+- **Segunda hipótesis: se cumple.** La enfermedad renal crónica tiene r = 0.15 con la defunción, pero quien la tiene fallece 19.6 veces más. Al pasar de D1 a D2, las comorbilidades suben el AUC ROC de la regresión logística de 0.912 a 0.938 en defunción y de 0.813 a 0.851 en hospitalización ([comparacion_cubos.csv](evidencias/modelos/comparacion_cubos.csv)).
+- **Tercera hipótesis: se cumple.** «Siempre negativo» tiene el mejor Accuracy en defunción (0.989) y Recall de 0. El mejor modelo tiene Accuracy de 0.895 y Recall de 0.882.
+- **Cuarta hipótesis: se cumple.** Al pasar de D2 a D3, la entidad y el mes suben el AUC ROC de la regresión logística de 0.851 a 0.886 en hospitalización y solo de 0.938 a 0.949 en defunción.
+- **Quinta hipótesis: se cumple, con una condición.** La regresión logística con el cubo D3 es el mejor modelo de los dos objetivos (AUC ROC de 0.949 en defunción y 0.886 en hospitalización). Empata con los casos individuales de D4 en defunción (0.946) y los supera en hospitalización. La condición es usar un modelo: la tasa de la celda de D3, leída sola, fue la peor predicción (0.792), porque el 46.9 % de las defunciones de prueba cae en celdas con menos de 5 casos de entrenamiento o que no existen en él.
 - **Spark no fue más rápido que un solo proceso.** Con estos datos y en una sola laptop, dos workers tardaron lo mismo que uno, y pandas calculó las correlaciones mucho más rápido. La sección 6 ya anticipaba esa posibilidad.
 
 ## 5. Caso de estudio y decisiones
@@ -87,7 +89,7 @@ Se usan solo los **casos confirmados** (882,022). Se entrenan modelos para dos o
 | Objetivo | Pregunta | Positivos | Para qué serviría |
 |---|---|---|---|
 | Defunción (principal) | ¿El caso confirmado fallece? | 1.126 % (letalidad de la P4) | Identificar perfiles de alto riesgo para seguimiento prioritario |
-| Hospitalización (secundario) | ¿El caso confirmado se hospitaliza? | Se calcula en el paso 1 | Anticipar la carga hospitalaria a partir de quién se contagia |
+| Hospitalización (secundario) | ¿El caso confirmado se hospitaliza? | 3.3 % (3.278 % en entrenamiento y 3.322 % en prueba) | Anticipar la carga hospitalaria a partir de quién se contagia |
 
 El enunciado permite filtrar por edad o por ciudad para no trabajar con todos los registros. Las correlaciones se calculan para el país, para la Ciudad de México y para los de 60 años y más.
 
@@ -124,8 +126,9 @@ Para que la comparación sea justa, la partición entrenamiento/prueba se hace a
 
 - **Regresión logística.** Es la línea base y sus coeficientes se pueden leer. Necesita escalamiento.
 - **Árbol de decisión.** Es el método que propusimos en la P1 y sus reglas se pueden explicar.
-- **Random forest o GBT.** Para ver si un modelo más complejo mejora lo suficiente.
-- El desbalance se maneja con pesos por clase.
+- **Random forest** con 50 árboles. Para ver si un modelo más complejo mejora lo suficiente. No se probó GBT.
+- Los hiperparámetros son fijos e iguales para los cuatro datasets, para que la comparación entre cubos sea justa.
+- El desbalance se maneja con pesos por clase. Cada fila pesa los casos que representa por el peso balanceado de su clase.
 - Se reportan Accuracy, Precision, Recall, F1, AUC y la matriz de confusión, siempre junto a la línea base «siempre negativo».
 
 ### Clúster de Spark
@@ -168,8 +171,6 @@ Esta sección explica qué tenemos que poder contestar, tanto en el reporte como
 
 ## 7. Estructura de la carpeta
 
-Lo marcado con *(pendiente)* es de Persona 2 y todavía no existe.
-
 ```
 Practica05_Equipo3_MD/
 ├── README.md                este archivo
@@ -188,7 +189,8 @@ Practica05_Equipo3_MD/
 │   ├── 01_vistas_ml.sql          esquema ml, vista ml.v_casos y vistas ml.ds_<cubo>
 │   ├── 02_consultas_ml.sql       calidad de los confirmados, partición y celdas (evidencias)
 │   ├── 03_consultas_correlacion.sql  comprobación de tres coeficientes de Spark con corr()
-│   └── metabase/                 (pendiente) preguntas SQL del dashboard
+│   ├── 04_consultas_modelos.sql  100 comprobaciones de las tablas de los modelos y cifras de hallazgos.md
+│   └── metabase/                 las 11 preguntas SQL del dashboard
 ├── scripts/
 │   ├── comun.py                  SparkSession, lectura y escritura por JDBC y cronómetro
 │   ├── prueba_conexion.py        Spark lee olap.v_hechos y compara con la P4
@@ -200,12 +202,13 @@ Practica05_Equipo3_MD/
 │   ├── resumir_tiempos.py        medianas del experimento
 │   ├── graficar_p5.py            mapas de calor y gráfica de tiempos (con el estilo de la P4)
 │   ├── diagrama_arquitectura.py  diagrama de despliegue (PNG y draw.io)
-│   ├── preparacion.py            (pendiente) StringIndexer, OneHotEncoder, VectorAssembler y StandardScaler
-│   ├── entrenar.py               (pendiente) regresión logística, árbol y random forest o GBT
-│   ├── evaluar.py                (pendiente) métricas, matrices de confusión e importancia de variables
+│   ├── preparacion.py            StringIndexer, OneHotEncoder, VectorAssembler y StandardScaler
+│   ├── entrenar.py               regresión logística, árbol de decisión y random forest (24 modelos)
+│   ├── evaluar.py                métricas, matrices de confusión, líneas base, importancia, ROC y calibración
+│   ├── graficar_modelos.py       las seis figuras de los modelos
 │   ├── exportar_consultas.py     copia del de la P4
-│   ├── metabase_dashboard.py     (pendiente) arma el dashboard «P5 ML COVID»
-│   └── llm_modelo.py             (pendiente) interpretación de correlaciones y predicciones con Ollama
+│   ├── metabase_dashboard.py     arma el dashboard «P5 ML COVID»
+│   └── llm_modelo.py             interpretación de correlaciones y predicciones con Ollama
 ├── diagramas/
 │   ├── arquitectura_guion.md     cajas, flechas y pie del diagrama de arquitectura
 │   └── arquitectura.png y .drawio  diagrama de despliegue UML (lo genera scripts/diagrama_arquitectura.py)
@@ -214,13 +217,13 @@ Practica05_Equipo3_MD/
 │   ├── spark/                    prueba de conexión y capturas de la Spark UI
 │   ├── datasets/                 conteos de cada dataset y de la partición
 │   ├── correlaciones/            exploración, coeficientes, tiempos, validaciones e interpretación
-│   ├── modelos/                  (pendiente) parámetros, métricas, matrices de confusión y hallazgos.md
-│   ├── metabase/                 (pendiente) capturas del dashboard con fecha y su README
+│   ├── modelos/                  preparación, parámetros, métricas, matrices de confusión, validaciones y hallazgos.md
+│   ├── metabase/                 14 capturas del dashboard con fecha y su README
 │   └── bitacora_errores_p5.md
-├── llm/                          (pendiente) prompts/, respuestas/, evaluacion.md y README
+├── llm/                          prompts/, respuestas/ de tres modelos locales, evaluacion.md y README
 ├── datos/                        (no se sube) parquet de los datasets, partición y modelos
 ├── graficas/                     (no se sube)
-├── entregables_profesor/         (no se sube) copia de los anexos para el profesor
+├── entregables_profesor/         (no se sube) copia de los anexos para el profesor, con su propio README
 └── temp/                         (no se sube) enunciado, prácticas anteriores y el reporte en Word
 ```
 
@@ -257,12 +260,32 @@ python scripts/exportar_consultas.py sql/03_consultas_correlacion.sql correlacio
 python scripts/graficar_p5.py                                              # figuras en graficas/
 ```
 
-*Pendiente.* Lo que sigue se completa cuando existan los scripts de Persona 2.
+Transformación, entrenamiento y evaluación (pasos 4 a 6). Con 2 workers tardan unos 23 s, 2 min y 1 min. Detalle en [evidencias/modelos/README.md](evidencias/modelos/README.md).
 
 ```powershell
-docker exec spark-master spark-submit /opt/p5/scripts/entrenar.py
+docker exec spark-master spark-submit /opt/p5/scripts/preparacion.py
+docker exec spark-master spark-submit /opt/p5/scripts/entrenar.py        # 24 modelos en datos/modelos/
+docker exec spark-master spark-submit /opt/p5/scripts/evaluar.py         # también escribe ml.metricas_modelo y ml.riesgo_por_celda
+python scripts/exportar_consultas.py sql/04_consultas_modelos.sql modelos
+python scripts/graficar_modelos.py                                       # figuras en graficas/
+```
+
+Para la revisión en el servidor basta un dataset y un objetivo, que entrena en segundos. `evaluar.py` no reescribe las evidencias ni las tablas si faltan modelos.
+
+```powershell
+docker exec spark-master spark-submit /opt/p5/scripts/entrenar.py --datasets d1_edad_sexo --objetivos defuncion
 docker exec spark-master spark-submit /opt/p5/scripts/evaluar.py
-docker compose -f docker/docker-compose.yml down                      # apaga el clúster
+```
+
+Dashboard y LLM (paso 7). Metabase tiene que estar encendido ([guia_metabase.md](../Practica04_Equipo3_MD/guias/guia_metabase.md) de la P4) y Ollama también (`ollama serve`). Detalle en [evidencias/metabase/README.md](evidencias/metabase/README.md) y [llm/README.md](llm/README.md).
+
+```powershell
+$env:MB_USUARIO = "su correo de Metabase"
+$env:MB_CONTRASENA = "su contraseña de Metabase"
+python scripts/metabase_dashboard.py                                     # dashboard «P5 ML COVID»
+python scripts/llm_modelo.py preparar
+python scripts/llm_modelo.py ejecutar qwen3:8b mistral-nemo:12b granite4.2:8b
+docker compose -f docker/docker-compose.yml down                         # apaga el clúster
 ```
 
 Las contraseñas no van en el código. En el clúster salen de `docker/p5.env`. En Windows, psql las toma de `PGPASSWORD` o de `pgpass`.
